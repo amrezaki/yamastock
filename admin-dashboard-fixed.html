@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yama - Administration</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            color: #7c3aed;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .nav-tab {
+            padding: 12px 24px;
+            background: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .nav-tab:hover {
+            background: #f8fafc;
+            transform: translateY(-2px);
+        }
+        
+        .nav-tab.active {
+            background: #7c3aed;
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .content-section {
+            padding: 30px;
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .section-title {
+            color: #374151;
+            font-size: 24px;
+            font-weight: 600;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+        
+        .btn-primary {
+            background: #7c3aed;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #6d28d9;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #4b5563;
+        }
+        
+        .btn-danger {
+            background: #dc2626;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #b91c1c;
+        }
+        
+        .btn-sm {
+            padding: 8px 16px;
+            font-size: 12px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .stat-number {
+            font-size: 36px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        
+        .stat-label {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        
+        .data-table th,
+        .data-table td {
+            padding: 16px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .data-table th {
+            background: #f8fafc;
+            font-weight: 600;
+            color: #374151;
+        }
+        
+        .data-table tr:hover {
+            background: #f8fafc;
+        }
+        
+        .role-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .role-admin {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        .role-user {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        .status-completed {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .status-cancelled {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        
+        .status-select {
+            padding: 6px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 12px;
+            margin-right: 8px;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            overflow-y: auto;
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 2% auto;
+            padding: 30px;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            position: relative;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f3f4f6;
+        }
+        
+        .modal-title {
+            color: #374151;
+            font-size: 24px;
+            font-weight: 600;
+        }
+        
+        .close {
+            color: #9ca3af;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        
+        .close:hover {
+            color: #374151;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #374151;
+        }
+        
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+        
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #7c3aed;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .image-preview {
+            margin-top: 15px;
+            text-align: center;
+        }
+        
+        .image-preview img {
+            max-width: 200px;
+            max-height: 200px;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            margin-bottom: 10px;
+        }
+        
+        .message {
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+        
+        .message.success {
+            background: #f0fdf4;
+            color: #16a34a;
+            border: 2px solid #bbf7d0;
+        }
+        
+        .message.error {
+            background: #fef2f2;
+            color: #dc2626;
+            border: 2px solid #fecaca;
+        }
+        
+        .form-actions {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #f3f4f6;
+            text-align: center;
+            position: sticky;
+            bottom: 0;
+            background: #fff;
+            padding-bottom: 20px;
+        }
+        
+        .form-actions .btn {
+            margin: 0 10px;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        .db-status {
+            margin-top: 15px;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 16px;
+        }
+        
+        .db-status.connected {
+            background-color: #e0f2f7;
+            color: #065f46;
+            border: 1px solid #047857;
+        }
+        
+        .db-status.disconnected {
+            background-color: #fef3f2;
+            color: #991b1b;
+            border: 1px solid #991b1b;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .nav-tabs {
+                flex-direction: column;
+            }
+            
+            .nav-tab {
+                margin-bottom: 8px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .data-table {
+                font-size: 14px;
+            }
+            
+            .data-table th,
+            .data-table td {
+                padding: 12px 8px;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏛️ Administration Yama - MySQL</h1>
+            <p>Interface centralisée de gestion des utilisateurs, produits et commandes</p>
+            <div id="dbStatus" class="db-status disconnected">
+                🔍 Vérification de la connexion MySQL...
+            </div>
+        </div>
+        
+        <div id="message"></div>
+        
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showTab('dashboard')">📊 Dashboard</button>
+            <button class="nav-tab" onclick="showTab('users')">👥 Utilisateurs</button>
+            <button class="nav-tab" onclick="showTab('products')">📦 Produits</button>
+            <button class="nav-tab" onclick="showTab('orders')">🛒 Commandes</button>
+        </div>
+        
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalUsers">0</div>
+                    <div class="stat-label">Utilisateurs</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="totalProducts">0</div>
+                    <div class="stat-label">Produits</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="totalOrders">0</div>
+                    <div class="stat-label">Commandes</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="pendingOrders">0</div>
+                    <div class="stat-label">Commandes en attente</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Users Tab -->
+        <div id="users" class="tab-content">
+            <div class="content-section">
+                <div class="section-header">
+                    <h2 class="section-title">Gestion des Utilisateurs</h2>
+                    <button class="btn btn-primary" onclick="showAddUserModal()">➕ Ajouter Utilisateur</button>
+                </div>
+                <div id="usersTable" class="loading">Chargement des utilisateurs...</div>
+            </div>
+        </div>
+        
+        <!-- Products Tab -->
+        <div id="products" class="tab-content">
+            <div class="content-section">
+                <div class="section-header">
+                    <h2 class="section-title">Gestion des Produits</h2>
+                    <button class="btn btn-primary" onclick="showAddProductModal()">➕ Ajouter Produit</button>
+                </div>
+                <div id="productsTable" class="loading">Chargement des produits...</div>
+            </div>
+        </div>
+        
+        <!-- Orders Tab -->
+        <div id="orders" class="tab-content">
+            <div class="content-section">
+                <div class="section-header">
+                    <h2 class="section-title">Gestion des Commandes</h2>
+                    <button class="btn btn-secondary" onclick="refreshOrders()">🔄 Actualiser</button>
+                </div>
+                <div id="ordersTable" class="loading">Chargement des commandes...</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Add User Modal -->
+    <div id="addUserModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Ajouter un Utilisateur</h3>
+                <span class="close" onclick="closeModal('addUserModal')">&times;</span>
+            </div>
+            <form id="addUserForm">
+                <div class="form-group">
+                    <label>Nom d'utilisateur</label>
+                    <input type="text" id="username" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="email" required>
+                </div>
+                <div class="form-group">
+                    <label>Mot de passe</label>
+                    <input type="password" id="password" required>
+                </div>
+                <div class="form-group">
+                    <label>Prénom</label>
+                    <input type="text" id="firstName" required>
+                </div>
+                <div class="form-group">
+                    <label>Nom</label>
+                    <input type="text" id="lastName" required>
+                </div>
+                <div class="form-group">
+                    <label>Téléphone</label>
+                    <input type="tel" id="telephone">
+                </div>
+                <div class="form-group">
+                    <label>Rôle</label>
+                    <select id="role" required>
+                        <option value="USER">Utilisateur</option>
+                        <option value="ADMIN">Administrateur</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Créer Utilisateur</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Add Product Modal -->
+    <div id="addProductModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Ajouter un Produit</h3>
+                <span class="close" onclick="closeModal('addProductModal')">&times;</span>
+            </div>
+            <form id="addProductForm">
+                <div class="form-group">
+                    <label>Nom du produit</label>
+                    <input type="text" id="productName" required>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="productDescription" rows="3" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Prix</label>
+                    <input type="number" id="productPrice" step="0.01" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label>Quantité en stock</label>
+                    <input type="number" id="productStock" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label>Quantité minimale pour commande</label>
+                    <input type="number" id="productMinQuantity" min="1" value="1" required>
+                </div>
+                <div class="form-group">
+                    <label>Catégorie</label>
+                    <input type="text" id="productCategory">
+                </div>
+                <div class="form-group">
+                    <label>Image du produit (optionnel)</label>
+                    <input type="file" id="productImage" accept="image/*" onchange="previewImage(this)">
+                    <div id="imagePreview" class="image-preview" style="display: none;">
+                        <img id="previewImg" src="" alt="Aperçu">
+                        <button type="button" onclick="removeImage()" class="btn btn-danger btn-sm">Supprimer</button>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Créer Produit</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Modal pour modifier un produit -->
+    <div id="editProductModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Modifier le Produit</h2>
+                <span class="close" onclick="closeModal('editProductModal')">&times;</span>
+            </div>
+            <form id="editProductForm">
+                <div class="form-group">
+                    <label for="editProductName">Nom du produit *</label>
+                    <input type="text" id="editProductName" required>
+                </div>
+                <div class="form-group">
+                    <label for="editProductDescription">Description</label>
+                    <textarea id="editProductDescription" rows="3"></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editProductPrice">Prix (FCFA) *</label>
+                        <input type="number" id="editProductPrice" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editProductStock">Stock *</label>
+                        <input type="number" id="editProductStock" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editProductMinQuantity">Quantité minimale pour commande *</label>
+                        <input type="number" id="editProductMinQuantity" min="1" value="1" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="editProductCategory">Catégorie</label>
+                    <input type="text" id="editProductCategory">
+                </div>
+                <div class="form-group">
+                    <label for="editProductImage">Image (URL)</label>
+                    <input type="url" id="editProductImage" placeholder="https://example.com/image.jpg">
+                    <div id="editImagePreview" style="display: none; margin-top: 10px;">
+                        <img id="editPreviewImg" style="max-width: 200px; max-height: 200px; border-radius: 8px;">
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" onclick="closeModal('editProductModal')" class="btn btn-secondary">Annuler</button>
+                    <button type="submit" class="btn btn-primary">Modifier le Produit</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        // Données globales
+        let users = [];
+        let products = [];
+        let orders = [];
+        
+        // Navigation entre les onglets
+        function showTab(tabName) {
+            // Masquer tous les onglets
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Afficher l'onglet sélectionné
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+            
+            // Charger les données selon l'onglet
+            switch(tabName) {
+                case 'dashboard':
+                    loadDashboardStats();
+                    break;
+                case 'users':
+                    loadUsers();
+                    break;
+                case 'products':
+                    loadProducts();
+                    break;
+                case 'orders':
+                    loadOrders();
+                    break;
+            }
+        }
+        
+        // Afficher un message
+        function showMessage(message, type = 'success') {
+            const messageDiv = document.getElementById('message');
+            messageDiv.innerHTML = `<div class="message ${type}">${message}</div>`;
+            setTimeout(() => {
+                messageDiv.innerHTML = '';
+            }, 5000);
+        }
+        
+        // Charger les statistiques du dashboard
+        async function loadDashboardStats() {
+            try {
+                const response = await fetch('/api/public/stats');
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.status === 'success') {
+                        const stats = data.stats;
+                        document.getElementById('totalUsers').textContent = stats.users;
+                        document.getElementById('totalProducts').textContent = stats.products;
+                        document.getElementById('totalOrders').textContent = stats.orders;
+                        document.getElementById('pendingOrders').textContent = stats.pendingOrders;
+                    }
+                }
+            } catch (error) {
+                console.error('Erreur lors du chargement des statistiques:', error);
+            }
+        }
+        
+        // Charger les utilisateurs
+        async function loadUsers() {
+            try {
+                const response = await fetch('/api/public/users');
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.status === 'success') {
+                        displayUsers(data.users);
+                    } else {
+                        showMessage('Erreur lors du chargement des utilisateurs', 'error');
+                    }
+                }
+            } catch (error) {
+                showMessage('Erreur lors du chargement des utilisateurs', 'error');
+            }
+        }
+        
+        // Afficher les utilisateurs
+        function displayUsers(usersData) {
+            const table = document.getElementById('usersTable');
+            
+            if (usersData.length === 0) {
+                table.innerHTML = '<div class="loading">Aucun utilisateur trouvé</div>';
+                return;
+            }
+            
+            table.innerHTML = `
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Utilisateur</th>
+                            <th>Email</th>
+                            <th>Téléphone</th>
+                            <th>Rôle</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${usersData.map(user => `
+                            <tr>
+                                <td>
+                                    <strong>${user.username}</strong><br>
+                                    <small>${user.firstName} ${user.lastName}</small>
+                                </td>
+                                <td>${user.email}</td>
+                                <td>${user.telephone || 'Non renseigné'}</td>
+                                <td>
+                                    <span class="role-badge role-${user.role.toLowerCase()}">${user.role}</span>
+                                </td>
+                                <td>
+                                    <button class="btn btn-secondary" onclick="changeUserRole(${user.id}, '${user.role === 'ADMIN' ? 'USER' : 'ADMIN'}')">
+                                        ${user.role === 'ADMIN' ? '⬇️ Rétrograder' : '⬆️ Promouvoir'}
+                                    </button>
+                                    ${user.role !== 'ADMIN' ? 
+                                        `<button class="btn btn-danger" onclick="deleteUser(${user.id})">🗑️ Supprimer</button>`
+                                        : ''
+                                    }
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+        
+        // Charger les produits
+        async function loadProducts() {
+            try {
+                const response = await fetch('/api/public/products');
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.status === 'success') {
+                        displayProducts(data.products);
+                    } else {
+                        showMessage('Erreur lors du chargement des produits', 'error');
+                    }
+                }
+            } catch (error) {
+                showMessage('Erreur lors du chargement des produits', 'error');
+            }
+        }
+        
+        // Afficher les produits
+        function displayProducts(productsData) {
+            const table = document.getElementById('productsTable');
+            
+            if (productsData.length === 0) {
+                table.innerHTML = '<div class="loading">Aucun produit trouvé</div>';
+                return;
+            }
+            
+            table.innerHTML = `
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Produit</th>
+                            <th>Prix</th>
+                            <th>Stock</th>
+                            <th>Qté Min.</th>
+                            <th>Catégorie</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${productsData.map(product => `
+                            <tr>
+                                <td>
+                                    <strong>${product.name}</strong><br>
+                                    <small>${product.description}</small>
+                                </td>
+                                <td>${product.price} FCFA</td>
+                                <td>${product.stockQuantity}</td>
+                                <td>${product.minQuantity || 1}</td>
+                                <td>${product.category || 'Non catégorisé'}</td>
+                                <td>
+                                    <button class="btn btn-secondary" onclick="editProduct(${product.id})">✏️ Modifier</button>
+                                    <button class="btn btn-danger" onclick="deleteProduct(${product.id})">🗑️ Supprimer</button>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+        
+        // Charger les commandes
+        async function loadOrders() {
+            try {
+                const response = await fetch('/api/public/orders');
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.status === 'success') {
+                        displayOrders(data.orders);
+                    } else {
+                        showMessage('Erreur lors du chargement des commandes', 'error');
+                    }
+                }
+            } catch (error) {
+                showMessage('Erreur lors du chargement des commandes', 'error');
+            }
+        }
+        
+        // Afficher les commandes
+        function displayOrders(ordersData) {
+            const table = document.getElementById('ordersTable');
+            
+            if (ordersData.length === 0) {
+                table.innerHTML = '<div class="loading">Aucune commande trouvée</div>';
+                return;
+            }
+            
+            table.innerHTML = `
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Client</th>
+                            <th>Produit</th>
+                            <th>Quantité</th>
+                            <th>Montant</th>
+                            <th>Statut</th>
+                            <th>Date</th>
+                            <th>Adresse</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${ordersData.map(order => `
+                            <tr>
+                                <td>#${order.id}</td>
+                                <td>${order.username || 'Utilisateur supprimé'}</td>
+                                <td>${order.productName || 'Produit supprimé'}</td>
+                                <td>${order.quantity}</td>
+                                <td>${order.totalAmount} FCFA</td>
+                                <td>
+                                    <span class="status-badge status-${order.status.toLowerCase()}">${order.status}</span>
+                                </td>
+                                <td>${new Date(order.orderDate).toLocaleDateString()}</td>
+                                <td>${order.shippingAddress || 'Non spécifiée'}</td>
+                                <td>
+                                    <select onchange="updateOrderStatus(${order.id}, this.value)" class="status-select">
+                                        <option value="PENDING" ${order.status === 'PENDING' ? 'selected' : ''}>En attente</option>
+                                        <option value="COMPLETED" ${order.status === 'COMPLETED' ? 'selected' : ''}>Terminée</option>
+                                        <option value="CANCELLED" ${order.status === 'CANCELLED' ? 'selected' : ''}>Annulée</option>
+                                    </select>
+                                    <button class="btn btn-danger btn-sm" onclick="deleteOrder(${order.id})">🗑️</button>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+        
+        // Fonctions pour les utilisateurs
+        async function changeUserRole(userId, newRole) {
+            if (!confirm(`Êtes-vous sûr de vouloir changer le rôle de cet utilisateur en ${newRole} ?`)) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/public/users/${userId}/role`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ role: newRole })
+                });
+                
+                if (response.ok) {
+                    showMessage('Rôle mis à jour avec succès');
+                    loadUsers();
+                } else {
+                    showMessage('Erreur lors de la modification du rôle', 'error');
+                }
+            } catch (error) {
+                showMessage('Erreur de connexion', 'error');
+            }
+        }
+        
+        async function deleteUser(userId) {
+            if (!confirm('Êtes-vous sûr de vouloir supprimer cet utilisateur ?')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/public/users/${userId}`, {
+                    method: 'DELETE'
+                });
+                
+                if (response.ok) {
+                    showMessage('Utilisateur supprimé avec succès');
+                    loadUsers();
+                } else {
+                    showMessage('Erreur lors de la suppression', 'error');
+                }
+            } catch (error) {
+                showMessage('Erreur de connexion', 'error');
+            }
+        }
+        
+        // Fonctions pour les produits
+        async function deleteProduct(productId) {
+            if (!confirm('Êtes-vous sûr de vouloir supprimer ce produit ?')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/public/products/${productId}`, {
+                    method: 'DELETE'
+                });
+                
+                if (response.ok) {
+                    showMessage('Produit supprimé avec succès');
+                    loadProducts();
+                } else {
+                    showMessage('Erreur lors de la suppression', 'error');
+                }
+            } catch (error) {
+                showMessage('Erreur de connexion', 'error');
+            }
+        }
+        
+        // Fonctions pour les commandes
+        async function updateOrderStatus(orderId, newStatus) {
+            try {
+                const response = await fetch(`/api/public/orders/${orderId}/status`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: newStatus })
+                });
+                
+                if (response.ok) {
+                    showMessage('Statut de la commande mis à jour');
+                    loadOrders();
+                } else {
+                    showMessage('Erreur lors de la mise à jour', 'error');
+                }
+            } catch (error) {
+                showMessage('Erreur de connexion', 'error');
+            }
+        }
+        
+        async function deleteOrder(orderId) {
+            if (!confirm('Êtes-vous sûr de vouloir supprimer cette commande ?')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/public/orders/${orderId}`, {
+                    method: 'DELETE'
+                });
+                
+                if (response.ok) {
+                    showMessage('Commande supprimée avec succès');
+                    loadOrders();
+                } else {
+                    showMessage('Erreur lors de la suppression', 'error');
+                }
+            } catch (error) {
+                showMessage('Erreur de connexion', 'error');
+            }
+        }
+        
+        async function refreshOrders() {
+            showMessage('Actualisation des commandes...');
+            await loadOrders();
+            showMessage('Commandes actualisées');
+        }
+        
+        // Fonctions pour les modales
+        function showAddUserModal() {
+            document.getElementById('addUserModal').style.display = 'block';
+        }
+        
+        function showAddProductModal() {
+            document.getElementById('addProductModal').style.display = 'block';
+        }
+        
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+        
+        // Gestionnaires de formulaires
+        document.getElementById('addUserForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = {
+                username: document.getElementById('username').value,
+                email: document.getElementById('email').value,
+                password: document.getElementById('password').value,
+                firstName: document.getElementById('firstName').value,
+                lastName: document.getElementById('lastName').value,
+                telephone: document.getElementById('telephone').value,
+                role: document.getElementById('role').value
+            };
+            
+            try {
+                const response = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+                
+                if (response.ok) {
+                    showMessage('Utilisateur créé avec succès');
+                    closeModal('addUserModal');
+                    document.getElementById('addUserForm').reset();
+                    loadUsers();
+                } else {
+                    const error = await response.text();
+                    showMessage('Erreur: ' + error, 'error');
+                }
+            } catch (error) {
+                showMessage('Erreur de connexion', 'error');
+            }
+        });
+        
+        // CORRECTION PRINCIPALE : Gestionnaire pour l'ajout de produits
+        document.getElementById('addProductForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const imageFile = document.getElementById('productImage').files[0];
+            let imageUrl = "";
+            
+            // Upload image SEULEMENT si un fichier est sélectionné
+            if (imageFile) {
+                try {
+                    const formData = new FormData();
+                    formData.append('image', imageFile);
+                    
+                    const uploadResponse = await fetch('/api/public/upload-image', {
+                        method: 'POST',
+                        body: formData
+                    });
+                    
+                    if (uploadResponse.ok) {
+                        const uploadResult = await uploadResponse.json();
+                        imageUrl = uploadResult.imageUrl;
+                        console.log('Image uploadée avec succès:', imageUrl);
+                    } else {
+                        const errorText = await uploadResponse.text();
+                        console.error('Erreur upload image:', errorText);
+                        showMessage('Erreur lors de l\'upload de l\'image: ' + errorText, 'error');
+                        return;
+                    }
+                } catch (error) {
+                    console.error('Erreur upload image:', error);
+                    showMessage('Erreur lors de l\'upload de l\'image: ' + error.message, 'error');
+                    return;
+                }
+            } else {
+                console.log('Aucune image sélectionnée, création du produit sans image');
+            }
+            
+            const productData = {
+                name: document.getElementById('productName').value,
+                description: document.getElementById('productDescription').value,
+                price: parseFloat(document.getElementById('productPrice').value),
+                stockQuantity: parseInt(document.getElementById('productStock').value),
+                minQuantity: parseInt(document.getElementById('productMinQuantity').value),
+                category: document.getElementById('productCategory').value,
+                imageUrl: imageUrl,
+                active: true
+            };
+            
+            console.log('Données du produit à envoyer:', productData);
+            
+            try {
+                const response = await fetch('/api/public/products', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(productData)
+                });
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    console.log('Produit créé avec succès:', result);
+                    showMessage('Produit créé avec succès');
+                    closeModal('addProductModal');
+                    document.getElementById('addProductForm').reset();
+                    document.getElementById('imagePreview').style.display = 'none';
+                    loadProducts();
+                } else {
+                    const error = await response.text();
+                    console.error('Erreur création produit:', error);
+                    showMessage('Erreur: ' + error, 'error');
+                }
+            } catch (error) {
+                console.error('Erreur connexion:', error);
+                showMessage('Erreur de connexion: ' + error.message, 'error');
+            }
+        });
+        
+        // Fermer les modales en cliquant à l'extérieur
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        }
+        
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', () => {
+            loadDashboardStats();
+            checkDatabaseConnection();
+        });
+        
+        // Fonctions pour la gestion des images
+        function previewImage(input) {
+            const file = input.files[0];
+            const preview = document.getElementById('imagePreview');
+            const previewImg = document.getElementById('previewImg');
+            
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    previewImg.src = e.target.result;
+                    preview.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            } else {
+                preview.style.display = 'none';
+            }
+        }
+        
+        function removeImage() {
+            document.getElementById('productImage').value = '';
+            document.getElementById('imagePreview').style.display = 'none';
+        }
+
+        // Variables globales pour l'édition
+        let currentEditProductId = null;
+
+        // Fonction pour ouvrir le modal d'édition
+        async function editProduct(productId) {
+            try {
+                const response = await fetch(`/api/public/products/${productId}`);
+                if (response.ok) {
+                    const product = await response.json();
+                    currentEditProductId = productId;
+                    
+                    // Remplir le formulaire avec les données du produit
+                    document.getElementById('editProductName').value = product.name || '';
+                    document.getElementById('editProductDescription').value = product.description || '';
+                    document.getElementById('editProductPrice').value = product.price || '';
+                    document.getElementById('editProductStock').value = product.stockQuantity || '';
+                    document.getElementById('editProductMinQuantity').value = product.minQuantity || 1;
+                    document.getElementById('editProductCategory').value = product.category || '';
+                    document.getElementById('editProductImage').value = product.imageUrl || '';
+                    
+                    // Afficher l'aperçu de l'image si elle existe
+                    const editImagePreview = document.getElementById('editImagePreview');
+                    const editPreviewImg = document.getElementById('editPreviewImg');
+                    if (product.imageUrl) {
+                        editPreviewImg.src = product.imageUrl;
+                        editImagePreview.style.display = 'block';
+                    } else {
+                        editImagePreview.style.display = 'none';
+                    }
+                    
+                    // Ouvrir le modal
+                    document.getElementById('editProductModal').style.display = 'block';
+                } else {
+                    showMessage('Erreur lors du chargement du produit', 'error');
+                }
+            } catch (error) {
+                showMessage('Erreur de connexion', 'error');
+            }
+        }
+
+        // Gestionnaire pour le formulaire de modification
+        document.getElementById('editProductForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            if (!currentEditProductId) {
+                showMessage('Erreur: ID du produit non trouvé', 'error');
+                return;
+            }
+            
+            const formData = {
+                name: document.getElementById('editProductName').value,
+                description: document.getElementById('editProductDescription').value,
+                price: parseFloat(document.getElementById('editProductPrice').value),
+                stockQuantity: parseInt(document.getElementById('editProductStock').value),
+                minQuantity: parseInt(document.getElementById('editProductMinQuantity').value),
+                category: document.getElementById('editProductCategory').value,
+                imageUrl: document.getElementById('editProductImage').value,
+                active: true
+            };
+            
+            try {
+                const response = await fetch(`/api/public/products/${currentEditProductId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+                
+                if (response.ok) {
+                    showMessage('Produit modifié avec succès');
+                    closeModal('editProductModal');
+                    currentEditProductId = null;
+                    loadProducts();
+                } else {
+                    const error = await response.text();
+                    showMessage('Erreur: ' + error, 'error');
+                }
+            } catch (error) {
+                showMessage('Erreur de connexion', 'error');
+            }
+        });
+
+        async function checkDatabaseConnection() {
+            const dbStatusDiv = document.getElementById('dbStatus');
+            try {
+                const response = await fetch('/api/database/test');
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.status === 'success') {
+                        dbStatusDiv.textContent = `✅ Connexion MySQL établie - ${data.statistics.users} utilisateurs, ${data.statistics.products} produits`;
+                        dbStatusDiv.classList.add('connected');
+                        dbStatusDiv.classList.remove('disconnected');
+                    } else {
+                        dbStatusDiv.textContent = '❌ Connexion MySQL échouée';
+                        dbStatusDiv.classList.add('disconnected');
+                        dbStatusDiv.classList.remove('connected');
+                    }
+                } else {
+                    dbStatusDiv.textContent = '❌ Connexion MySQL échouée';
+                    dbStatusDiv.classList.add('disconnected');
+                    dbStatusDiv.classList.remove('connected');
+                }
+            } catch (error) {
+                dbStatusDiv.textContent = '❌ Erreur de connexion à la base de données';
+                dbStatusDiv.classList.add('disconnected');
+                dbStatusDiv.classList.remove('connected');
+            }
+        }
+    </script>
+</body>
+</html>
+
