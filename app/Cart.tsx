@@ -1,9 +1,8 @@
 // app/screens/CartScreen.tsx
+import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { useRouter } from 'expo-router';
-import React from 'react';
-import { FlatList, StyleSheet, Text, TouchableOpacity, View, Image, Alert } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Alert, FlatList, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Header from '../components/Header';
 import { useCart } from '../context/CartContext';
 

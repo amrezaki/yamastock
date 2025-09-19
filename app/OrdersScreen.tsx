@@ -1,16 +1,16 @@
-import { useRouter } from 'expo-router';
-import React, { useEffect, useState } from 'react';
-import { 
-  Text, 
-  View, 
-  StyleSheet, 
-  FlatList, 
-  TouchableOpacity, 
-  RefreshControl,
-  Alert,
-  ActivityIndicator
-} from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
+import { useEffect, useState } from 'react';
+import {
+    ActivityIndicator,
+    Alert,
+    FlatList,
+    RefreshControl,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View
+} from 'react-native';
 import { useAuth } from '../context/AuthContext';
 import orderService, { Order } from '../services/orderService';
 import { formatPrice } from '../utils/formatPrice';
@@ -18,7 +18,7 @@ import { formatPrice } from '../utils/formatPrice';
 export default function OrdersScreen() {
   const router = useRouter();
   const { user, isAuthenticated } = useAuth();
-  const [orders, setOrders] = useState<Order[]>([]);
+  const [orders, setOrders] = useState([] as Order[]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -214,7 +214,7 @@ export default function OrdersScreen() {
              <FlatList
          data={orders}
          renderItem={renderOrderItem}
-         keyExtractor={(item) => `order-${item.id}`}
+         keyExtractor={(item: Order) => `order-${item.id}`}
          contentContainerStyle={orders.length === 0 ? styles.emptyContainer : styles.listContainer}
          showsVerticalScrollIndicator={false}
          refreshControl={

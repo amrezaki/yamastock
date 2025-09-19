@@ -1,15 +1,15 @@
-import React, { useState, useEffect } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  Alert,
-  RefreshControl,
-} from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
+import { useEffect, useState } from 'react';
+import {
+  Alert,
+  RefreshControl,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { ScrollView } from 'react-native-gesture-handler';
 import { useAuth } from '../context/AuthContext';
 import adminService from '../services/adminService';
 
@@ -33,8 +33,8 @@ interface DashboardStats {
 export default function AdminScreen() {
   const navigation = useNavigation();
   const { user } = useAuth();
-  const [users, setUsers] = useState<User[]>([]);
-  const [stats, setStats] = useState<DashboardStats | null>(null);
+  const [users, setUsers] = useState([]);
+  const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -177,7 +177,7 @@ export default function AdminScreen() {
         {/* Users List */}
         <View style={styles.usersContainer}>
           <Text style={styles.sectionTitle}>Gestion des Utilisateurs</Text>
-          {users.map((user) => (
+          {users.map((user: any) => (
             <View key={user.id} style={styles.userCard}>
               <View style={styles.userInfo}>
                 <View style={styles.userHeader}>

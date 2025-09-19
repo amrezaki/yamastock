@@ -10,8 +10,8 @@ export default function ProduitsScreen() {
       <Text style={styles.title}>Nos Produits</Text>
       <FlatList
         data={products}
-        keyExtractor={(item) => item.id}
-        renderItem={({ item }) => (
+        keyExtractor={(item: any) => item.id}
+        renderItem={({ item }: { item: any }) => (
           <TouchableOpacity
             style={styles.card}
             activeOpacity={0.8}

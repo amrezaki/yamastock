@@ -1,6 +1,7 @@
 // components/ProductCard.tsx
 import React from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { getImageUrl } from '../config/api';
 import { Product } from '../services/productService';
 
 // Simple cart store implementation
@@ -49,7 +50,7 @@ export default function ProductCard({ product }: ProductCardProps) {
     <View style={styles.card}>
       {product.imageUrl && !imageError ? (
         <Image 
-          source={{ uri: `${product.imageUrl}?v=${Math.floor(Date.now() / 30000)}` }} 
+          source={{ uri: `${getImageUrl(product.imageUrl)}?v=${Math.floor(Date.now() / 30000)}` }} 
           style={styles.image}
           resizeMode="cover"
           onError={handleImageError}

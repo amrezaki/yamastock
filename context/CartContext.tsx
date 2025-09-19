@@ -1,5 +1,5 @@
 // context/CartContext.tsx
-import React, { createContext, useContext, useState, type ReactNode } from 'react';
+import React, { createContext, useContext, useState } from 'react';
 import { Product } from '../services/productService';
 
 type CartItem = {
@@ -33,27 +33,37 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
   const [cart, setCart] = useState([] as CartItem[]);
 
   const addToCart = (product: Product, quantity: number) => {
+    const finalQuantity = Math.max(quantity || 1, 1); // S'assurer que la quantité est au moins 1
+    console.log('🔍 [ADDTOCART DEBUG] Adding product:', product.name, 'with quantity:', finalQuantity);
+    console.log('🔍 [ADDTOCART DEBUG] Product details:', product);
+    
     // Validation de la quantité minimale
     const minQuantity = product.minQuantity || 1;
-    if (quantity < minQuantity) {
+    if (finalQuantity < minQuantity) {
               throw new Error(`La quantité minimale requise pour commander ce produit est de ${minQuantity} unité(s)`);
     }
 
     setCart((prev: CartItem[]) => {
+      console.log('🔍 [ADDTOCART DEBUG] Current cart before add:', prev);
       const existing = prev.find((i: CartItem) => i.id === product.id);
       if (existing) {
-        return prev.map((i: CartItem) =>
-          i.id === product.id ? { ...i, quantity: i.quantity + quantity } : i
+        const updatedCart = prev.map((i: CartItem) =>
+          i.id === product.id ? { ...i, quantity: i.quantity + finalQuantity } : i
         );
+        console.log('🔍 [ADDTOCART DEBUG] Updated existing item, new cart:', updatedCart);
+        return updatedCart;
       }
-      return [...prev, { 
+      const newItem = { 
         id: product.id, 
         name: product.name, 
         price: product.price, 
-        quantity: quantity,
+        quantity: finalQuantity,
         minQuantity: product.minQuantity,
         imageUrl: product.imageUrl 
-      }];
+      };
+      const newCart = [...prev, newItem];
+      console.log('🔍 [ADDTOCART DEBUG] Added new item, new cart:', newCart);
+      return newCart;
     });
   };
 
@@ -76,11 +86,14 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const getCartTotal = () => {
-    return cart.reduce((total: number, item: CartItem) => {
+    const total = cart.reduce((total: number, item: CartItem) => {
       const price = Number(item.price) || 0;
       const quantity = Number(item.quantity) || 0;
+      console.log('🔍 [CART TOTAL DEBUG] Item:', item.name, 'Price:', price, 'Quantity:', quantity, 'Subtotal:', price * quantity);
       return total + (price * quantity);
     }, 0);
+    console.log('🔍 [CART TOTAL DEBUG] Final total:', total);
+    return total;
   };
 
   return (

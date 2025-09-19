@@ -2,15 +2,13 @@
   "expo": {
     "name": "Yama - Gestion de Stock",
     "slug": "yama-stock-management",
-
-    
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
+    "icon": "./assets/images/yama-logo.png",
     "scheme": "yama",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
-  "description": "Application de gestion de stock pour les commerçants. Gérez vos produits, suivez vos ventes et optimisez votre inventaire.",
+    "description": "Application de gestion de stock pour les commerçants. Gérez vos produits, suivez vos ventes et optimisez votre inventaire.",
     "githubUrl": "https://github.com/amrezaki/yama",
     "ios": {
       "supportsTablet": true,
@@ -38,8 +36,8 @@
       "package": "com.yama.stockmanagement",
       "versionCode": 2,
       "adaptiveIcon": {
-        "foregroundImage": "./assets/images/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
+        "foregroundImage": "./assets/images/yama-logo-adaptive.png",
+        "backgroundColor": "#7c3aed"
       },
       "edgeToEdgeEnabled": true,
       "permissions": [
@@ -54,20 +52,22 @@
     "web": {
       "bundler": "metro",
       "output": "static",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/images/yama-favicon.png"
     },
     "plugins": [
       "expo-router",
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/splash-icon.png",
+          "image": "./assets/images/yama-splash.png",
           "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#ffffff"
+          "backgroundColor": "#7c3aed"
         }
       ],
-      "expo-secure-store"
+      "expo-secure-store",
+      "expo-font",
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true

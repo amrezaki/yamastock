@@ -1,8 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import { Alert, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
+import { getImageUrl } from '../../config/api';
 import { products } from '../../constants/products';
 import { useCart } from '../../context/CartContext';
 
@@ -33,7 +34,10 @@ export default function ProductDetail() {
     category: pCategory
   } = route.params ?? ({} as RouteParams);
 
-  const product = useMemo(() => {
+  console.log('🔍 [ROUTE DEBUG] route.params:', route.params);
+  console.log('🔍 [ROUTE DEBUG] pPrice:', pPrice, 'type:', typeof pPrice);
+
+  const product = React.useMemo(() => {
     const fromList = products.find(p => String(p.id) === String(id));
     if (fromList) return fromList as { 
       id: string; 
@@ -59,10 +63,7 @@ export default function ProductDetail() {
     return undefined;
   }, [id, pName, pPrice, pImage, pDescription, pStockQuantity, pCategory]);
 
-  const [quantity, setQuantity] = useState(() => {
-    const minQuantity = product?.minQuantity || 1;
-    return minQuantity;
-  });
+  const [quantity, setQuantity] = useState(1);
 
   if (!product) {
     return (
@@ -73,20 +74,64 @@ export default function ProductDetail() {
   }
 
   const normalizedPrice = (() => {
-    if (typeof product.price === 'number') return product.price;
-    const n = Number(String(product.price).replace(/[^0-9.]/g, ''));
-    return Number.isFinite(n) ? n : 0;
+    console.log('🔍 [PRICE DEBUG] product.price:', product.price, 'type:', typeof product.price);
+    
+    // Si c'est déjà un nombre, le retourner
+    if (typeof product.price === 'number') {
+      console.log('🔍 [PRICE DEBUG] Using number price:', product.price);
+      return product.price;
+    }
+    
+    // Si c'est une chaîne, la parser
+    if (typeof product.price === 'string') {
+      // Supprimer "FCFA", espaces, et autres caractères non numériques sauf les points et virgules
+      let cleanPrice = product.price.replace(/[^\d.,]/g, '');
+      
+      // Remplacer les virgules par des points pour le format français
+      cleanPrice = cleanPrice.replace(',', '.');
+      
+      // Supprimer les points multiples (garder seulement le dernier comme séparateur décimal)
+      const parts = cleanPrice.split('.');
+      if (parts.length > 2) {
+        cleanPrice = parts.slice(0, -1).join('') + '.' + parts[parts.length - 1];
+      }
+      
+      const n = Number(cleanPrice);
+      console.log('🔍 [PRICE DEBUG] Cleaned string:', cleanPrice, 'Parsed number:', n);
+      
+      if (Number.isFinite(n) && n > 0) {
+        return n;
+      }
+    }
+    
+    // Si c'est un objet ou autre, essayer de le convertir
+    const n = Number(product.price);
+    console.log('🔍 [PRICE DEBUG] Direct conversion:', n);
+    
+    return Number.isFinite(n) && n > 0 ? n : 0;
   })();
 
   const handleOrderNow = () => {
     try {
-      addToCart({ 
-        id: String(product.id), 
-        name: product.name, 
+      const finalQuantity = quantity || 1; // S'assurer que la quantité est au moins 1
+      console.log('🔍 [CART DEBUG] Adding to cart:', {
+        id: product.id,
+        name: product.name,
         price: normalizedPrice,
-        quantity: quantity,
+        quantity: finalQuantity,
         minQuantity: product.minQuantity
       });
+      
+      addToCart({ 
+        id: Number(product.id),
+        name: product.name, 
+        price: normalizedPrice,
+        imageUrl: product.image,
+        minQuantity: product.minQuantity,
+        stockQuantity: product.stockQuantity,
+        description: product.description,
+        category: product.category
+      } as any, finalQuantity);
       navigation.navigate('Cart');
     } catch (error: any) {
       Alert.alert('Erreur', error.message || 'Erreur lors de l\'ajout au panier');
@@ -118,7 +163,7 @@ export default function ProductDetail() {
 
       <View style={styles.imageWrap}>
         {product.image ? (
-          <Image source={{ uri: product.image }} style={styles.image} />
+          <Image source={{ uri: getImageUrl(product.image) }} style={styles.image} />
         ) : (
           <View style={[styles.image, styles.imagePlaceholder]}>
             <Text style={styles.placeholderText}>{product.name?.[0]?.toUpperCase() ?? '?'}</Text>

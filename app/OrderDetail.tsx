@@ -1,17 +1,17 @@
-import { useRouter, useLocalSearchParams } from 'expo-router';
-import React, { useEffect, useState } from 'react';
-import { 
-  Text, 
-  View, 
-  StyleSheet, 
-  ScrollView, 
-  TouchableOpacity, 
-  ActivityIndicator,
-  Alert
-} from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useEffect, useState } from 'react';
+import {
+    ActivityIndicator,
+    Alert,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View
+} from 'react-native';
+import { ScrollView } from 'react-native-gesture-handler';
 import { useAuth } from '../context/AuthContext';
-import orderService, { Order } from '../services/orderService';
+import orderService from '../services/orderService';
 import { formatPrice } from '../utils/formatPrice';
 
 export default function OrderDetail() {
@@ -20,7 +20,7 @@ export default function OrderDetail() {
   const orderId = params.orderId as string;
   const orderFromParams = params.order ? JSON.parse(params.order as string) : null;
   const { user, isAuthenticated } = useAuth();
-  const [order, setOrder] = useState<Order | null>(orderFromParams || null);
+  const [order, setOrder] = useState(orderFromParams || null);
   const [loading, setLoading] = useState(!orderFromParams);
 
   console.log('🔍 [DEBUG] OrderDetail - params:', params);
@@ -58,7 +58,7 @@ export default function OrderDetail() {
       }
 
       console.log('🔍 [DEBUG] OrderDetail - Calling API getOrderById');
-      const response = await orderService.getOrderById(orderId);
+      const response = await orderService.getOrderById(Number(orderId));
       console.log('🔍 [DEBUG] OrderDetail - API response:', response);
       
       if (response.success && response.order) {
@@ -274,7 +274,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: '#e5e7eb',
   },
-  backButton: {
+  backButtonHeader: {
     padding: 8,
   },
   headerTitle: {

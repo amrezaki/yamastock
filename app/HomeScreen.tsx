@@ -1,12 +1,14 @@
 import { Ionicons } from '@expo/vector-icons';
 import { DrawerNavigationProp } from '@react-navigation/drawer';
 import { useNavigation } from '@react-navigation/native';
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Alert, FlatList, Image, RefreshControl, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 
+import { getImageUrl } from '../config/api';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import productService from '../services/productService';
+import { formatPrice } from '../utils/formatPrice';
 
 type DrawerParamList = {
   Home: undefined;
@@ -31,6 +33,7 @@ type NavigationProp = DrawerNavigationProp<DrawerParamList>;
 
 export default function HomeScreen() {
   const [products, setProducts] = useState([] as any[]);
+  const [allProducts, setAllProducts] = useState([] as any[]); // Tous les produits pour la recherche
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [page, setPage] = useState(0);
@@ -40,9 +43,11 @@ export default function HomeScreen() {
   const [imageErrors, setImageErrors] = useState({} as { [key: number]: boolean });
   const [searchQuery, setSearchQuery] = useState('');
   const [searching, setSearching] = useState(false);
+  const searchTimeoutRef = React.useRef<NodeJS.Timeout | null>(null);
   const navigation = useNavigation<NavigationProp>();
   const { addToCart, getCartItemCount, cart, removeFromCart, updateQuantity, getCartTotal } = useCart();
   const { user } = useAuth();
+
 
   useEffect(() => {
     loadProducts();
@@ -59,11 +64,12 @@ export default function HomeScreen() {
           index === self.findIndex((p: any) => p.id === product.id)
         );
         setProducts(uniqueProducts);
+        setAllProducts(uniqueProducts); // Sauvegarder pour la recherche
         
         // Initialiser les quantités à 1 pour les nouveaux produits
         const newQuantities: { [key: number]: number } = {};
         uniqueProducts.forEach((product: any) => {
-          newQuantities[product.id] = 1;
+          newQuantities[product.id] = 1; // Toujours commencer à 1
         });
         setQuantities(newQuantities);
       } else {
@@ -74,11 +80,18 @@ export default function HomeScreen() {
           return [...prev, ...newProducts];
         });
         
+        // Mettre à jour allProducts aussi
+        setAllProducts((prev: any[]) => {
+          const existingIds = new Set(prev.map(p => p.id));
+          const newProducts = response.content.filter((product: any) => !existingIds.has(product.id));
+          return [...prev, ...newProducts];
+        });
+        
         // Initialiser les quantités pour les nouveaux produits
         const newQuantities = { ...quantities };
         response.content.forEach((product: any) => {
           if (!newQuantities[product.id]) {
-            newQuantities[product.id] = 1;
+            newQuantities[product.id] = 1; // Toujours commencer à 1
           }
         });
         setQuantities(newQuantities);
@@ -100,28 +113,37 @@ export default function HomeScreen() {
     }
 
     try {
+      console.log('🔍 [SEARCH] Starting local search for:', query);
       setSearching(true);
-      const response = await productService.searchPublicProducts({
-        keyword: query,
-        page: 0,
-        size: 20
+      
+      // Charger tous les produits si ce n'est pas déjà fait
+      if (allProducts.length === 0) {
+        await loadProducts(0, true);
+      }
+      
+      // Recherche locale dans tous les produits chargés
+      const filteredProducts = allProducts.filter((product: any) => {
+        const searchTerm = query.toLowerCase();
+        return (
+          product.name?.toLowerCase().includes(searchTerm) ||
+          product.description?.toLowerCase().includes(searchTerm) ||
+          product.category?.toLowerCase().includes(searchTerm)
+        );
       });
       
-      // S'assurer qu'il n'y a pas de doublons dans les résultats de recherche
-      const uniqueProducts = response.content.filter((product: any, index: number, self: any[]) => 
-        index === self.findIndex((p: any) => p.id === product.id)
-      );
-      setProducts(uniqueProducts);
+      console.log('🔍 [SEARCH] Found products:', filteredProducts.length);
+      setProducts(filteredProducts);
       
       // Initialiser les quantités pour les produits trouvés
       const newQuantities: { [key: number]: number } = {};
-      uniqueProducts.forEach((product: any) => {
-        newQuantities[product.id] = 1;
+      filteredProducts.forEach((product: any) => {
+        newQuantities[product.id] = quantities[product.id] || 1; // Toujours commencer à 1
       });
       setQuantities(newQuantities);
       
       setHasMore(false); // Pas de pagination pour la recherche
     } catch (error: any) {
+      console.error('🔍 [SEARCH] Error:', error);
       Alert.alert('Erreur', error.message || 'Erreur lors de la recherche');
     } finally {
       setSearching(false);
@@ -130,14 +152,27 @@ export default function HomeScreen() {
 
   const handleSearch = (text: string) => {
     setSearchQuery(text);
+    
+    // Clear any existing timeout
+    if (searchTimeoutRef.current) {
+      clearTimeout(searchTimeoutRef.current);
+    }
+    
     if (text.trim()) {
-      searchProducts(text);
+      // Debounce search to avoid too many API calls
+      searchTimeoutRef.current = setTimeout(() => {
+        searchProducts(text);
+      }, 500); // 500ms delay
     } else {
       loadProducts(0, true);
     }
   };
 
   const clearSearch = () => {
+    // Clear any existing timeout
+    if (searchTimeoutRef.current) {
+      clearTimeout(searchTimeoutRef.current);
+    }
     setSearchQuery('');
     loadProducts(0, true);
   };
@@ -159,16 +194,19 @@ export default function HomeScreen() {
   };
 
   const increaseQuantity = (productId: number) => {
+    const product = products.find((p: any) => p.id === productId);
+    const maxQuantity = product?.stockQuantity || 99;
+    
     setQuantities((prev: { [key: number]: number }) => ({
       ...prev,
-      [productId]: Math.min((prev[productId] || 1) + 1, 99)
+      [productId]: Math.min((prev[productId] || 1) + 1, maxQuantity)
     }));
   };
 
   const decreaseQuantity = (productId: number) => {
     setQuantities((prev: { [key: number]: number }) => ({
       ...prev,
-      [productId]: Math.max((prev[productId] || 1) - 1, 1)
+      [productId]: Math.max((prev[productId] || 1) - 1, 1) // Minimum 1
     }));
   };
 
@@ -182,7 +220,11 @@ export default function HomeScreen() {
     }
     
     if (quantity < minQuantity) {
-              Alert.alert('Erreur', `La quantité minimale requise pour commander ce produit est de ${minQuantity} unité(s)`);
+      Alert.alert(
+        'Quantité insuffisante', 
+        `La quantité minimale pour commander ce produit est de ${minQuantity} unité(s). Veuillez augmenter la quantité pour cet article.`,
+        [{ text: 'OK', style: 'default' }]
+      );
       return;
     }
     
@@ -228,7 +270,7 @@ export default function HomeScreen() {
     <View style={styles.cartItem}>
       <View style={styles.cartItemImage}>
         {item.imageUrl ? (
-          <Image source={{ uri: item.imageUrl }} style={styles.cartItemImageStyle} />
+          <Image source={{ uri: getImageUrl(item.imageUrl) }} style={styles.cartItemImageStyle} />
         ) : (
           <View style={styles.cartItemImagePlaceholder}>
             <Ionicons name="image-outline" size={20} color="#ccc" />
@@ -240,7 +282,7 @@ export default function HomeScreen() {
           {item.name}
         </Text>
         <Text style={styles.cartItemPrice}>
-          {item.price.toFixed(0)} FCFA
+          {formatPrice(item.price)}
         </Text>
         <View style={styles.cartItemQuantity}>
           <Text style={styles.cartItemQuantityText}>Qté: {item.quantity}</Text>
@@ -257,13 +299,14 @@ export default function HomeScreen() {
 
   const renderProduct = ({ item, index }: { item: any; index: number }) => {
     const quantity = quantities[item.id] || 1;
+    const minQuantity = item.minQuantity || 1;
     const isOutOfStock = item.stockQuantity === 0;
     const isQuantityExceeded = quantity > item.stockQuantity;
     const imageError = imageErrors[item.id] || false;
 
     const handleImageError = () => {
       console.log('🖼️ [IMAGE] Error loading image for product:', item.name, 'URL:', item.imageUrl);
-      setImageErrors(prev => ({ ...prev, [item.id]: true }));
+      setImageErrors((prev: any) => ({ ...prev, [item.id]: true }));
     };
 
     return (
@@ -275,7 +318,7 @@ export default function HomeScreen() {
         >
           {item.imageUrl && !imageError ? (
             <Image 
-              source={{ uri: `${item.imageUrl}?v=${Math.floor(Date.now() / 30000)}` }} 
+              source={{ uri: `${getImageUrl(item.imageUrl)}?v=${Math.floor(Date.now() / 30000)}` }} 
               style={styles.productImage}
               resizeMode="cover"
               onError={handleImageError}
@@ -294,41 +337,44 @@ export default function HomeScreen() {
             onPress={() => handleProductPress(item)}
             activeOpacity={0.8}
           >
-            <Text style={styles.productName} numberOfLines={2}>
+            <Text style={styles.productName} numberOfLines={1} ellipsizeMode="tail">
               {item.name}
             </Text>
           </TouchableOpacity>
           
           <Text style={styles.productPrice}>
-            {item.price.toFixed(0)} FCFA
+            {formatPrice(item.price)}
           </Text>
+          
+          {minQuantity > 1 && (
+            <Text style={styles.minQuantityIndicator}>
+              Min: {minQuantity}
+            </Text>
+          )}
 
           {!isOutOfStock && (
-            <View style={styles.quantityContainer}>
-              <Text style={styles.quantityLabel}>Quantité:</Text>
-              <View style={styles.quantityControls}>
-                <TouchableOpacity 
-                  onPress={() => decreaseQuantity(item.id)}
-                  style={[styles.quantityButton, quantity <= 1 && styles.disabledButton]}
-                  disabled={quantity <= 1}
-                  activeOpacity={0.7}
-                >
-                  <Ionicons name="remove" size={16} color={quantity <= 1 ? "#9ca3af" : "#6b7280"} />
-                </TouchableOpacity>
-                
-                <Text style={[styles.quantityText, isQuantityExceeded && styles.quantityExceeded]}>
-                  {quantity}
-                </Text>
-                
-                <TouchableOpacity 
-                  onPress={() => increaseQuantity(item.id)}
-                  style={[styles.quantityButton, quantity >= item.stockQuantity && styles.disabledButton]}
-                  disabled={quantity >= item.stockQuantity}
-                  activeOpacity={0.7}
-                >
-                  <Ionicons name="add" size={16} color={quantity >= item.stockQuantity ? "#9ca3af" : "#6b7280"} />
-                </TouchableOpacity>
-              </View>
+            <View style={styles.quantityControls}>
+              <TouchableOpacity 
+                onPress={() => decreaseQuantity(item.id)}
+                style={[styles.quantityButton, quantity <= 1 && styles.disabledButton]}
+                disabled={quantity <= 1}
+                activeOpacity={0.7}
+              >
+                <Ionicons name="remove" size={14} color={quantity <= 1 ? "#9ca3af" : "#6b7280"} />
+              </TouchableOpacity>
+              
+              <Text style={[styles.quantityText, isQuantityExceeded && styles.quantityExceeded]}>
+                {quantity}
+              </Text>
+              
+              <TouchableOpacity 
+                onPress={() => increaseQuantity(item.id)}
+                style={[styles.quantityButton, quantity >= item.stockQuantity && styles.disabledButton]}
+                disabled={quantity >= item.stockQuantity}
+                activeOpacity={0.7}
+              >
+                <Ionicons name="add" size={14} color={quantity >= item.stockQuantity ? "#9ca3af" : "#6b7280"} />
+              </TouchableOpacity>
             </View>
           )}
 
@@ -449,7 +495,7 @@ export default function HomeScreen() {
         data={products}
         renderItem={renderProduct}
         keyExtractor={(item: any) => `product-${item.id}`}
-        numColumns={2}
+        numColumns={3}
         contentContainerStyle={styles.productList}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
@@ -461,7 +507,7 @@ export default function HomeScreen() {
         removeClippedSubviews={true}
         maxToRenderPerBatch={10}
         windowSize={10}
-        initialNumToRender={6}
+        initialNumToRender={8}
         ListFooterComponent={
           (loading || searching) && products.length > 0 ? (
             <Text style={styles.loadingMore}>
@@ -494,7 +540,7 @@ export default function HomeScreen() {
               <View style={styles.staticOrderButtonTextContainer}>
                 <Text style={styles.staticOrderButtonText}>Commander maintenant</Text>
                 <Text style={styles.staticOrderButtonTotal}>
-                  {(Number(getCartTotal()) || 0).toFixed(0)} FCFA
+                  {formatPrice(Number(getCartTotal()) || 0)}
                 </Text>
               </View>
               <Ionicons name="arrow-forward" size={20} color="white" />
@@ -538,7 +584,7 @@ export default function HomeScreen() {
                 <View style={styles.cartTotalRow}>
                   <Text style={styles.cartTotalLabel}>Total:</Text>
                   <Text style={styles.cartTotalValue}>
-                    {(Number(getCartTotal()) || 0).toFixed(0)} FCFA
+                    {formatPrice(Number(getCartTotal()) || 0)}
                   </Text>
                 </View>
                 <TouchableOpacity 
@@ -639,7 +685,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   searchContainer: {
-    paddingHorizontal: 16,
+    paddingHorizontal: 8,
     paddingVertical: 10,
     backgroundColor: '#fff',
     borderBottomWidth: 1,
@@ -665,9 +711,9 @@ const styles = StyleSheet.create({
     padding: 5,
   },
   productList: {
-    paddingHorizontal: 16,
+    paddingHorizontal: 12,
     paddingBottom: 100,
-    paddingTop: 0,
+    paddingTop: 8,
   },
   loadingText: {
     fontSize: 18,
@@ -694,20 +740,20 @@ const styles = StyleSheet.create({
   },
   productCard: {
     flex: 1,
-    margin: 8,
+    margin: 4,
     backgroundColor: '#fff',
     borderRadius: 10,
     overflow: 'hidden',
-    elevation: 2,
+    elevation: 3,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
+    shadowOpacity: 0.1,
     shadowRadius: 4,
-    minHeight: 320, // Hauteur réduite car description supprimée
+    minHeight: 280, // Hauteur ajustée pour 3 colonnes
   },
   imageContainer: {
     width: '100%',
-    height: 150,
+    height: 140,
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: '#e0e0e0', // Fallback background
@@ -730,59 +776,61 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   productContent: {
-    padding: 12,
+    padding: 8,
     flex: 1,
   },
   productName: {
-    fontSize: 16,
+    fontSize: 12,
     fontWeight: 'bold',
-    marginBottom: 8,
+    marginBottom: 4,
     color: '#333',
+    lineHeight: 16,
   },
 
   productPrice: {
-    fontSize: 18,
+    fontSize: 11,
     fontWeight: 'bold',
-    color: '#7c3aed',
-    marginBottom: 8,
+    color: '#7c3aed', // Violet pour le prix
+    marginBottom: 2,
+    textAlign: 'center',
+    lineHeight: 14,
+    letterSpacing: 0.2,
+  },
+  minQuantityIndicator: {
+    fontSize: 9,
+    color: '#f59e0b',
+    textAlign: 'center',
+    marginBottom: 4,
+    fontWeight: '600',
   },
 
-  quantityContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 10,
-  },
-  quantityLabel: {
-    fontSize: 14,
-    color: '#555',
-    marginRight: 10,
-  },
   quantityControls: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     backgroundColor: '#f9fafb',
-    borderRadius: 16,
-    paddingHorizontal: 1,
+    borderRadius: 12,
+    paddingHorizontal: 4,
     paddingVertical: 2,
     borderWidth: 1,
     borderColor: '#e5e7eb',
-    minWidth: 80,
+    marginBottom: 6,
   },
   quantityButton: {
-    paddingVertical: 4,
-    paddingHorizontal: 3,
-    borderRadius: 12,
+    paddingVertical: 3,
+    paddingHorizontal: 2,
+    borderRadius: 10,
     backgroundColor: '#f3f4f6',
-    minWidth: 24,
+    minWidth: 20,
     minHeight: 24,
     justifyContent: 'center',
     alignItems: 'center',
   },
   quantityText: {
-    fontSize: 14,
+    fontSize: 12,
     fontWeight: '600',
     color: '#374151',
-    minWidth: 18,
+    minWidth: 16,
     textAlign: 'center',
     marginHorizontal: 1,
   },
@@ -790,16 +838,21 @@ const styles = StyleSheet.create({
     color: '#ff6b6b', // Red color for exceeded quantity
   },
   addToCartButton: {
-    backgroundColor: '#7c3aed',
-    paddingVertical: 10,
-    paddingHorizontal: 15,
-    borderRadius: 8,
+    backgroundColor: '#f59e0b', // Orange vif et attractif
+    paddingVertical: 8,
+    paddingHorizontal: 10,
+    borderRadius: 6,
     alignItems: 'center',
     justifyContent: 'center',
+    shadowColor: '#f59e0b',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.3,
+    shadowRadius: 4,
+    elevation: 3,
   },
   addToCartText: {
     color: '#fff',
-    fontSize: 14,
+    fontSize: 10,
     fontWeight: 'bold',
   },
   disabledButton: {

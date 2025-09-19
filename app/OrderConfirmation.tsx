@@ -1,26 +1,35 @@
-import React, { useEffect } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { ScrollView } from 'react-native-gesture-handler';
-import { useNavigation } from '@react-navigation/native';
-import { DrawerNavigationProp } from '@react-navigation/drawer';
 import { Ionicons } from '@expo/vector-icons';
+import { useNavigation } from '@react-navigation/native';
+import { useEffect, useState } from 'react';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView } from 'react-native-gesture-handler';
+import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { formatPrice } from '../utils/formatPrice';
 
 export default function OrderConfirmation() {
   const navigation = useNavigation();
-  const { cart, clearCart } = useCart();
-
-  const total = cart.reduce((sum: number, item: any) => {
-    const price = Number(item.price) || 0;
-    const quantity = Number(item.quantity) || 0;
-    return sum + (price * quantity);
-  }, 0);
+  const { cart, clearCart, getCartTotal } = useCart();
+  const { user } = useAuth();
+  const [orderNumber] = useState(() => `CMD-${Date.now().toString().slice(-6)}`);
+  
+  // Sauvegarder le total et les détails de la commande au moment de l'arrivée sur la page
+  const [savedTotal] = useState(() => {
+    const total = Number(getCartTotal()) || 0;
+    console.log('🔍 [DEBUG] OrderConfirmation - Total sauvegardé:', total);
+    return total;
+  });
+  const [savedCart] = useState(() => {
+    const cartCopy = [...cart];
+    console.log('🔍 [DEBUG] OrderConfirmation - Panier sauvegardé:', cartCopy.length, 'articles');
+    return cartCopy;
+  });
 
   // Vider le panier quand l'utilisateur arrive sur cette page
   useEffect(() => {
     // Attendre un peu avant de vider le panier pour que l'utilisateur puisse voir les détails
     const timer = setTimeout(() => {
+      console.log('🔍 [DEBUG] OrderConfirmation - Vider le panier automatiquement après 5 secondes');
       clearCart();
     }, 5000); // Vider le panier après 5 secondes
 
@@ -31,7 +40,12 @@ export default function OrderConfirmation() {
     console.log('🔍 [DEBUG] OrderConfirmation - Clic sur Retour à l\'accueil');
     clearCart(); // Vider le panier immédiatement
     console.log('🔍 [DEBUG] OrderConfirmation - Panier vidé, navigation vers la page d\'accueil');
-    navigation.goBack(); // Retourner à la page précédente
+    navigation.navigate('Home' as never); // Naviguer vers la page d'accueil
+  };
+
+  const handleViewOrders = () => {
+    console.log('🔍 [DEBUG] OrderConfirmation - Clic sur Mes commandes');
+    navigation.navigate('Orders' as never); // Naviguer vers la page des commandes
   };
 
   return (
@@ -45,12 +59,16 @@ export default function OrderConfirmation() {
           <Text style={styles.subtitle}>
             Votre commande a été prise en compte et va être traitée
           </Text>
+          <View style={styles.orderNumberContainer}>
+            <Text style={styles.orderNumberLabel}>Numéro de commande :</Text>
+            <Text style={styles.orderNumber}>{orderNumber}</Text>
+          </View>
         </View>
 
         <View style={styles.orderDetails}>
           <Text style={styles.sectionTitle}>Détails de votre commande</Text>
           
-          {cart.map((item: any, index: number) => (
+          {savedCart.map((item: any, index: number) => (
             <View key={`order-${item.id}`} style={styles.orderItem}>
               <View style={styles.itemInfo}>
                 <Text style={styles.itemName}>{item.name}</Text>
@@ -66,7 +84,12 @@ export default function OrderConfirmation() {
           
           <View style={styles.totalSection}>
             <Text style={styles.totalLabel}>Total de la commande:</Text>
-            <Text style={styles.totalAmount}>{formatPrice(total)}</Text>
+            <Text style={styles.totalAmount}>
+              {(() => {
+                console.log('🔍 [DEBUG] OrderConfirmation - Total affiché:', savedTotal);
+                return formatPrice(savedTotal);
+              })()}
+            </Text>
           </View>
         </View>
 
@@ -75,7 +98,7 @@ export default function OrderConfirmation() {
           <View style={styles.infoItem}>
             <Ionicons name="time-outline" size={20} color="#6b7280" />
             <Text style={styles.infoText}>
-              Votre commande sera traitée dans les 24-48h
+              Votre commande sera traitée immédiatement
             </Text>
           </View>
           <View style={styles.infoItem}>
@@ -87,15 +110,22 @@ export default function OrderConfirmation() {
           <View style={styles.infoItem}>
             <Ionicons name="car-outline" size={20} color="#6b7280" />
             <Text style={styles.infoText}>
-              Livraison estimée sous 3-5 jours ouvrés
+              Livraison rapide et instantané,un de nos agents vas vous contacter pour confirmer la livraison
             </Text>
           </View>
         </View>
 
-        <TouchableOpacity style={styles.homeButton} onPress={handleGoHome}>
-          <Ionicons name="home-outline" size={20} color="white" />
-          <Text style={styles.homeButtonText}>Retour à l'accueil</Text>
-        </TouchableOpacity>
+        <View style={styles.buttonContainer}>
+          <TouchableOpacity style={styles.homeButton} onPress={handleGoHome}>
+            <Ionicons name="home-outline" size={20} color="white" />
+            <Text style={styles.homeButtonText}>Retour à l'accueil</Text>
+          </TouchableOpacity>
+          
+          <TouchableOpacity style={styles.ordersButton} onPress={handleViewOrders}>
+            <Ionicons name="list-outline" size={20} color="#7c3aed" />
+            <Text style={styles.ordersButtonText}>Mes commandes</Text>
+          </TouchableOpacity>
+        </View>
 
         <View style={styles.thankYouSection}>
           <Text style={styles.thankYouText}>
@@ -261,5 +291,45 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#10b981',
     textAlign: 'center',
+  },
+  orderNumberContainer: {
+    marginTop: 16,
+    padding: 12,
+    backgroundColor: '#f0f9ff',
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#0ea5e9',
+  },
+  orderNumberLabel: {
+    fontSize: 14,
+    color: '#0369a1',
+    textAlign: 'center',
+    marginBottom: 4,
+  },
+  orderNumber: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#0369a1',
+    textAlign: 'center',
+  },
+  buttonContainer: {
+    gap: 12,
+    marginBottom: 20,
+  },
+  ordersButton: {
+    backgroundColor: '#f3f4f6',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 16,
+    borderRadius: 12,
+    borderWidth: 2,
+    borderColor: '#7c3aed',
+  },
+  ordersButtonText: {
+    color: '#7c3aed',
+    fontSize: 16,
+    fontWeight: '600',
+    marginLeft: 8,
   },
 });

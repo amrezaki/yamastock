@@ -1,7 +1,8 @@
 import { FontAwesome5 } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useState } from 'react';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+// import { ScrollView } from 'react-native';
 import Header from '../components/Header';
 import CheckoutProgress from './Checkout';
 
@@ -34,7 +35,7 @@ export default function PaymentPage() {
   ];
 
   return (
-    <ScrollView contentContainerStyle={styles.scrollContainer} keyboardShouldPersistTaps="handled">
+    <View style={styles.scrollContainer}>
       <View style={{ marginTop: 40 }}>
         <Header onPressPanier={() => router.back()} />
       </View>
@@ -93,7 +94,7 @@ export default function PaymentPage() {
           <FontAwesome5 name="arrow-right" size={16} color="#fff" />
         </TouchableOpacity>
       </View>
-    </ScrollView>
+    </View>
   );
 }
 

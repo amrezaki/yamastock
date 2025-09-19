@@ -1,5 +1,5 @@
-import axios, { AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios';
-import { getApiUrl, DEFAULT_HEADERS } from '../config/api';
+import axios, { AxiosInstance, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
+import { DEFAULT_HEADERS, getApiUrl } from '../config/api';
 import authService from './authService';
 
 // Create axios instance with default configuration
@@ -11,7 +11,7 @@ const httpClient: AxiosInstance = axios.create({
 
 // Request interceptor to add auth token
 httpClient.interceptors.request.use(
-  async (config: AxiosRequestConfig) => {
+  async (config: InternalAxiosRequestConfig) => {
     try {
       const token = await authService.getToken();
       if (token && config.headers) {

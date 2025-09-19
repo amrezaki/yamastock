@@ -75,9 +75,26 @@ class ProductService {
       console.log('🖼️ [IMAGE] Processing product:', product.name, 'imageUrl:', product.imageUrl);
       const processedImageUrl = product.imageUrl ? getImageUrl(product.imageUrl) : undefined;
       console.log('🖼️ [IMAGE] Processed URL:', processedImageUrl);
+      
+      // Normaliser le prix pour s'assurer qu'il est un nombre
+      const normalizedPrice = (() => {
+        if (typeof product.price === 'number') {
+          return product.price;
+        }
+        if (typeof product.price === 'string') {
+          const cleanPrice = String(product.price).replace(/[^\d.,]/g, '').replace(',', '.');
+          const n = Number(cleanPrice);
+          return Number.isFinite(n) && n > 0 ? n : 0;
+        }
+        return Number(product.price) || 0;
+      })();
+      
+      console.log('💰 [PRICE] Product:', product.name, 'Original price:', product.price, 'Normalized:', normalizedPrice);
+      
       return {
         ...product,
-        imageUrl: processedImageUrl
+        imageUrl: processedImageUrl,
+        price: normalizedPrice
       };
     });
   }
@@ -101,6 +118,7 @@ class ProductService {
         `https://51.91.255.210${urlPath}`
       );
       console.log('Products fetched successfully:', apiData?.count, 'products');
+      console.log('🔍 [API DEBUG] Raw products data:', apiData?.products?.slice(0, 2));
       
       // Transform the API response to match expected ProductPage structure
       const transformedData: ProductPage = {

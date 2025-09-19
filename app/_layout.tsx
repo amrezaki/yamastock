@@ -16,6 +16,7 @@ import ProductDetail from './product/[id]';
 import RegisterScreen from './RegisterScreen';
 import SettingsScreen from './SettingsScreen';
 import StockManagement from './StockManagement';
+import StockReport from './StockReport';
 
 const Drawer = createDrawerNavigator();
 const Stack = createStackNavigator();
@@ -58,6 +59,7 @@ function MainApp() {
       <Drawer.Screen name="Home" component={HomeScreen} />
       <Drawer.Screen name="Orders" component={OrdersScreen} />
       <Drawer.Screen name="StockManagement" component={StockManagement} />
+      <Drawer.Screen name="StockReport" component={StockReport} />
       <Drawer.Screen name="Settings" component={SettingsStack} />
       <Drawer.Screen name="Cart" component={Cart} />
       <Drawer.Screen name="OrderConfirmation" component={OrderConfirmation} />

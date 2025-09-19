@@ -5,6 +5,8 @@ import { useThemeColor } from '../hooks/useThemeColor';
 export type ThemedViewProps = ViewProps & {
   lightColor?: string;
   darkColor?: string;
+  children?: React.ReactNode;
+  style?: any;
 };
 
 export function ThemedView({ style, lightColor, darkColor, ...otherProps }: ThemedViewProps) {

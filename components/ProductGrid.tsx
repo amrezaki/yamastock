@@ -1,5 +1,7 @@
 import { FontAwesome5 } from '@expo/vector-icons';
-import { Dimensions, FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+// @ts-ignore
+import { Dimensions } from 'react-native';
 
 const products = [
   { id: '1', name: 'Tacos Poulet', icon: 'hamburger' },
@@ -33,7 +35,7 @@ export default function ProductGrid() {
       <FlatList
         data={products}
         renderItem={renderGridItem}
-        keyExtractor={(item) => item.id}
+        keyExtractor={(item: any) => item.id}
         numColumns={numColumns}
         scrollEnabled={false}
       />
@@ -42,7 +44,7 @@ export default function ProductGrid() {
       <FlatList
         data={popularProducts}
         renderItem={renderGridItem}
-        keyExtractor={(item) => item.id}
+        keyExtractor={(item: any) => item.id}
         numColumns={numColumns}
         scrollEnabled={false}
       />

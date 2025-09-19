@@ -1,4 +1,4 @@
-import type { PropsWithChildren, ReactElement } from 'react';
+import React from 'react';
 import { StyleSheet } from 'react-native';
 import Animated, {
     interpolate,
@@ -13,10 +13,11 @@ import { useBottomTabOverflow } from './ui/TabBarBackground';
 
 const HEADER_HEIGHT = 250;
 
-type Props = PropsWithChildren<{
-  headerImage: ReactElement;
+type Props = {
+  children: React.ReactNode;
+  headerImage: React.ReactElement;
   headerBackgroundColor: { dark: string; light: string };
-}>;
+};
 
 export default function ParallaxScrollView({
   children,
@@ -54,7 +55,7 @@ export default function ParallaxScrollView({
         <Animated.View
           style={[
             styles.header,
-            { backgroundColor: headerBackgroundColor[colorScheme] },
+            { backgroundColor: headerBackgroundColor[colorScheme as keyof typeof headerBackgroundColor] },
             headerAnimatedStyle,
           ]}>
           {headerImage}

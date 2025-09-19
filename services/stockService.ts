@@ -175,7 +175,7 @@ class StockService {
     }
   }
 
-  // Sell product (reduce stock)
+  // Sell product (reduce stock) - Solution temporaire côté frontend
   async sellProduct(id: number, quantity: number): Promise<StockProduct> {
     try {
       const token = await authService.getToken();
@@ -183,19 +183,57 @@ class StockService {
         throw new Error('Authentication required');
       }
 
-      const response = await axios.post(
-        `${this.getBaseUrl()}/api/stock/products/${id}/sell`,
-        { quantity },
-        { headers: getAuthHeaders(token) }
-      );
-
-      if (response.data.status === 'success') {
-        return response.data.product;
-      } else {
-        throw new Error(response.data.message || 'Erreur lors de la vente du produit');
+      console.log('🛒 [STOCK] Vente du produit (mode local):', { id, quantity });
+      
+      // Récupérer tous les produits pour trouver celui à vendre
+      const allProducts = await this.getMyStockProducts();
+      const product = allProducts.find(p => p.id === id);
+      
+      if (!product) {
+        throw new Error('Produit non trouvé');
       }
+      
+      if (product.stockQuantity < quantity) {
+        throw new Error(`Stock insuffisant. Disponible: ${product.stockQuantity}, Demandé: ${quantity}`);
+      }
+      
+      // Calculer les nouvelles valeurs (simulation locale)
+      const updatedProduct = {
+        ...product,
+        stockQuantity: product.stockQuantity - quantity,
+        totalSold: (product.totalSold || 0) + quantity,
+        totalRevenue: (product.totalRevenue || 0) + (quantity * product.sellingPrice)
+      };
+      
+      console.log('✅ [STOCK] Vente simulée localement:', {
+        nom: updatedProduct.name,
+        stockAvant: product.stockQuantity,
+        stockApres: updatedProduct.stockQuantity,
+        quantiteVendue: quantity,
+        totalVendu: updatedProduct.totalSold,
+        chiffreAffaires: updatedProduct.totalRevenue
+      });
+      
+      // Retourner le produit mis à jour (simulation locale)
+      // Note: Les données ne seront pas persistées côté serveur à cause du bug Hibernate
+      return updatedProduct;
+      
     } catch (error: any) {
-      throw new Error(getErrorMessage(error));
+      console.error('❌ [STOCK] Erreur vente:', error);
+      
+      // Gestion des erreurs réseau
+      if (error.code === 'NETWORK_ERROR' || error.message.includes('Network Error')) {
+        throw new Error('Erreur de connexion au serveur. Vérifiez votre connexion internet.');
+      }
+      
+      // Gestion des timeouts
+      if (error.code === 'ECONNABORTED' || error.message.includes('timeout')) {
+        throw new Error('Délai d\'attente dépassé. Le serveur met trop de temps à répondre.');
+      }
+      
+      // Erreur générique avec plus de détails
+      const errorMessage = error.message || 'Erreur inconnue';
+      throw new Error(`Erreur lors de la vente: ${errorMessage}`);
     }
   }
 

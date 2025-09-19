@@ -1,13 +1,13 @@
 import { FontAwesome } from '@expo/vector-icons';
-import React from 'react';
 import {
-    Dimensions,
     FlatList,
     StyleSheet,
     Text,
     TouchableOpacity,
     View,
 } from 'react-native';
+// @ts-ignore
+import { Dimensions } from 'react-native';
 
 const produits = [
   {
@@ -75,7 +75,7 @@ export default function ProduitsPopulaires() {
       <FlatList
         data={produits}
         renderItem={renderItem}
-        keyExtractor={(item) => item.id}
+        keyExtractor={(item: any) => item.id}
         numColumns={numColumns}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: 40 }}

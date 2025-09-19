@@ -23,8 +23,12 @@ export default function CheckoutForm() {
   const total = cart.reduce((sum: number, item: any) => {
     const price = Number(item.price) || 0;
     const quantity = Number(item.quantity) || 0;
+    console.log('🔍 [CHECKOUT DEBUG] Item:', item.name, 'Price:', price, 'Quantity:', quantity, 'Subtotal:', price * quantity);
     return sum + (price * quantity);
   }, 0);
+
+  console.log('🔍 [CHECKOUT DEBUG] Cart items:', cart);
+  console.log('🔍 [CHECKOUT DEBUG] Total calculated:', total);
 
   const handleInputChange = (field: string, value: string) => {
     setFormData((prev: typeof formData) => ({ ...prev, [field]: value }));

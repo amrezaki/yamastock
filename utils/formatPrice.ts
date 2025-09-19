@@ -1,4 +1,6 @@
 export const formatPrice = (price: number): string => {
-  return `${price.toFixed(0)} FCFA`;
+  // Ajouter des points de séparation pour les milliers
+  const formattedPrice = price.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  return `${formattedPrice} FCFA`;
 };
 

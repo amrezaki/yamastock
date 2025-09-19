@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert, ActivityIndicator } from 'react-native';
+import { ActivityIndicator, Alert, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useAuth } from '../context/AuthContext';
-import { ThemedView } from './ThemedView';
 import { ThemedText } from './ThemedText';
+import { ThemedView } from './ThemedView';
 
 export const RegisterScreen: React.FC = () => {
   const [formData, setFormData] = useState({
@@ -17,7 +17,7 @@ export const RegisterScreen: React.FC = () => {
   const { register } = useAuth();
 
   const handleInputChange = (field: string, value: string) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
+    setFormData((prev: any) => ({ ...prev, [field]: value }));
   };
 
   const handleRegister = async () => {
@@ -80,7 +80,7 @@ export const RegisterScreen: React.FC = () => {
             placeholder="Nom d'utilisateur"
             placeholderTextColor="#666"
             value={formData.username}
-            onChangeText={(value) => handleInputChange('username', value)}
+            onChangeText={(value: string) => handleInputChange('username', value)}
             autoCapitalize="none"
             autoCorrect={false}
           />
@@ -92,7 +92,7 @@ export const RegisterScreen: React.FC = () => {
             placeholder="Email"
             placeholderTextColor="#666"
             value={formData.email}
-            onChangeText={(value) => handleInputChange('email', value)}
+            onChangeText={(value: string) => handleInputChange('email', value)}
             keyboardType="email-address"
             autoCapitalize="none"
             autoCorrect={false}
@@ -105,7 +105,7 @@ export const RegisterScreen: React.FC = () => {
             placeholder="Mot de passe"
             placeholderTextColor="#666"
             value={formData.password}
-            onChangeText={(value) => handleInputChange('password', value)}
+            onChangeText={(value: string) => handleInputChange('password', value)}
             secureTextEntry
             autoCapitalize="none"
           />
@@ -117,7 +117,7 @@ export const RegisterScreen: React.FC = () => {
             placeholder="Prénom"
             placeholderTextColor="#666"
             value={formData.firstName}
-            onChangeText={(value) => handleInputChange('firstName', value)}
+            onChangeText={(value: string) => handleInputChange('firstName', value)}
             autoCapitalize="words"
           />
         </View>
@@ -128,7 +128,7 @@ export const RegisterScreen: React.FC = () => {
             placeholder="Nom de famille"
             placeholderTextColor="#666"
             value={formData.lastName}
-            onChangeText={(value) => handleInputChange('lastName', value)}
+            onChangeText={(value: string) => handleInputChange('lastName', value)}
             autoCapitalize="words"
           />
         </View>
@@ -139,7 +139,7 @@ export const RegisterScreen: React.FC = () => {
             placeholder="Téléphone"
             placeholderTextColor="#666"
             value={formData.telephone}
-            onChangeText={(value) => handleInputChange('telephone', value)}
+            onChangeText={(value: string) => handleInputChange('telephone', value)}
             keyboardType="phone-pad"
           />
         </View>

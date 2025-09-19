@@ -3,14 +3,14 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
 import { useEffect, useState } from 'react';
 import {
-    Alert,
-    FlatList,
-    RefreshControl,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  Alert,
+  FlatList,
+  RefreshControl,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -42,9 +42,9 @@ export default function StockManagement() {
   const [selectedProduct, setSelectedProduct] = useState(null as Product | null);
   const [newStock, setNewStock] = useState('');
   const [addProductModalVisible, setAddProductModalVisible] = useState(false);
-  const [reportModalVisible, setReportModalVisible] = useState(false);
   const [sellModalVisible, setSellModalVisible] = useState(false);
   const [sellQuantity, setSellQuantity] = useState('');
+  const [quantities, setQuantities] = useState({} as { [key: number]: number });
   const [newProduct, setNewProduct] = useState({
     name: '',
     purchasePrice: '',
@@ -88,12 +88,57 @@ export default function StockManagement() {
           totalRevenue: product.totalRevenue || 0,
         }));
         console.log('Produits mappés:', mappedProducts);
-        setProducts(mappedProducts);
+        
+        // Charger les modifications locales (ventes) pour appliquer les changements
+        const localModifications = await AsyncStorage.getItem(`stock_modifications_${user?.id}`);
+        let finalProducts = mappedProducts;
+        
+        if (localModifications) {
+          const modifications = JSON.parse(localModifications);
+          console.log('Modifications locales trouvées:', modifications);
+          
+          // Appliquer les modifications locales aux produits de l'API
+          finalProducts = mappedProducts.map((product: Product) => {
+            const modification = modifications[product.id];
+            if (modification) {
+              return {
+                ...product,
+                stock: modification.stock,
+                totalSold: modification.totalSold,
+                totalRevenue: modification.totalRevenue,
+              };
+            }
+            return product;
+          });
+        }
+        
+        setProducts(finalProducts);
+        
+        // Initialiser les quantités pour les nouveaux produits
+        const newQuantities = { ...quantities };
+        finalProducts.forEach((product: Product) => {
+          if (!newQuantities[product.id]) {
+            newQuantities[product.id] = 1; // Quantité par défaut
+          }
+        });
+        setQuantities(newQuantities);
+        saveQuantities(newQuantities);
       } else {
         console.log('Erreur API, utilisation des données locales');
         const storedProducts = await AsyncStorage.getItem(`stock_products_${user?.id}`);
         if (storedProducts) {
-          setProducts(JSON.parse(storedProducts));
+          const localProducts = JSON.parse(storedProducts);
+          setProducts(localProducts);
+          
+          // Initialiser les quantités pour les produits locaux
+          const newQuantities = { ...quantities };
+          localProducts.forEach((product: Product) => {
+            if (!newQuantities[product.id]) {
+              newQuantities[product.id] = 1; // Quantité par défaut
+            }
+          });
+          setQuantities(newQuantities);
+          saveQuantities(newQuantities);
         } else {
           setProducts([]);
         }
@@ -103,7 +148,18 @@ export default function StockManagement() {
       try {
         const storedProducts = await AsyncStorage.getItem(`stock_products_${user?.id}`);
         if (storedProducts) {
-          setProducts(JSON.parse(storedProducts));
+          const localProducts = JSON.parse(storedProducts);
+          setProducts(localProducts);
+          
+          // Initialiser les quantités pour les produits locaux
+          const newQuantities = { ...quantities };
+          localProducts.forEach((product: Product) => {
+            if (!newQuantities[product.id]) {
+              newQuantities[product.id] = 1; // Quantité par défaut
+            }
+          });
+          setQuantities(newQuantities);
+          saveQuantities(newQuantities);
         } else {
           setProducts([]);
         }
@@ -118,7 +174,52 @@ export default function StockManagement() {
 
   useEffect(() => {
     fetchProducts();
+    loadQuantities();
   }, []);
+
+  // Charger les quantités sauvegardées
+  const loadQuantities = async () => {
+    try {
+      const currentUserId = user?.id || 1;
+      const savedQuantities = await AsyncStorage.getItem(`quantities_${currentUserId}`);
+      if (savedQuantities) {
+        setQuantities(JSON.parse(savedQuantities));
+      }
+    } catch (error) {
+      console.error('Erreur lors du chargement des quantités:', error);
+    }
+  };
+
+  // Sauvegarder les quantités
+  const saveQuantities = async (newQuantities: { [key: number]: number }) => {
+    try {
+      const currentUserId = user?.id || 1;
+      await AsyncStorage.setItem(`quantities_${currentUserId}`, JSON.stringify(newQuantities));
+    } catch (error) {
+      console.error('Erreur lors de la sauvegarde des quantités:', error);
+    }
+  };
+
+  // Sauvegarder les modifications de stock (ventes)
+  const saveStockModifications = async (productId: number, newStock: number, newTotalSold: number, newTotalRevenue: number) => {
+    try {
+      const currentUserId = user?.id || 1;
+      const existingModifications = await AsyncStorage.getItem(`stock_modifications_${currentUserId}`);
+      let modifications = existingModifications ? JSON.parse(existingModifications) : {};
+      
+      modifications[productId] = {
+        stock: newStock,
+        totalSold: newTotalSold,
+        totalRevenue: newTotalRevenue,
+        lastModified: new Date().toISOString()
+      };
+      
+      await AsyncStorage.setItem(`stock_modifications_${currentUserId}`, JSON.stringify(modifications));
+      console.log('Modifications de stock sauvegardées:', modifications);
+    } catch (error) {
+      console.error('Erreur lors de la sauvegarde des modifications de stock:', error);
+    }
+  };
 
   const onRefresh = async () => {
     setRefreshing(true);
@@ -146,6 +247,18 @@ export default function StockManagement() {
         
         setProducts(updatedProducts);
         await AsyncStorage.setItem(`stock_products_${currentUserId}`, JSON.stringify(updatedProducts));
+        
+        // Sauvegarder les modifications de stock
+        const updatedProduct = updatedProducts.find((p: Product) => p.id === selectedProduct.id);
+        if (updatedProduct) {
+          await saveStockModifications(
+            selectedProduct.id,
+            updatedProduct.stock,
+            updatedProduct.totalSold,
+            updatedProduct.totalRevenue
+          );
+        }
+        
         Alert.alert('Succès', 'Stock mis à jour (stockage local)');
       } else {
         const response = await fetch(`https://api.yama-sn.com/api/stock/products/${selectedProduct.id}/stock`, {
@@ -163,6 +276,15 @@ export default function StockManagement() {
             product.id === selectedProduct.id ? updatedProduct : product
           );
           setProducts(updatedProducts);
+          
+          // Sauvegarder les modifications de stock
+          await saveStockModifications(
+            selectedProduct.id,
+            updatedProduct.stock,
+            updatedProduct.totalSold,
+            updatedProduct.totalRevenue
+          );
+          
           Alert.alert('Succès', 'Stock mis à jour avec succès !');
         } else {
           Alert.alert('Erreur', 'Impossible de mettre à jour le stock dans la base de données');
@@ -247,6 +369,12 @@ export default function StockManagement() {
           
           // Ajouter le nouveau produit en haut de la liste
           setProducts([savedProduct, ...products]);
+          
+          // Initialiser la quantité pour le nouveau produit
+          const newQuantities = { ...quantities, [savedProduct.id]: 1 };
+          setQuantities(newQuantities);
+          saveQuantities(newQuantities);
+          
           Alert.alert('Succès', 'Produit ajouté avec succès !');
         } else {
           const errorData = await response.text();
@@ -288,6 +416,24 @@ export default function StockManagement() {
       
       console.log('🔍 [DEBUG] Produits après vente:', updatedProducts.length);
       setProducts(updatedProducts);
+      
+      // Trouver le produit vendu pour sauvegarder ses nouvelles valeurs
+      const soldProduct = updatedProducts.find((p: Product) => p.id === productId);
+      if (soldProduct) {
+        // Sauvegarder les modifications de stock
+        await saveStockModifications(
+          productId, 
+          soldProduct.stock, 
+          soldProduct.totalSold, 
+          soldProduct.totalRevenue
+        );
+      }
+      
+      // Mettre à jour la quantité sauvegardée
+      const newQuantities = { ...quantities, [productId]: quantity };
+      setQuantities(newQuantities);
+      saveQuantities(newQuantities);
+      
       Alert.alert('Succès', `${quantity} unité(s) vendue(s) avec succès !`);
       
     } catch (error) {
@@ -323,6 +469,12 @@ export default function StockManagement() {
     
     console.log('🔍 [DEBUG] Appel de sellProduct avec:', selectedProduct.id, qty);
     sellProduct(selectedProduct.id, qty);
+    
+    // Sauvegarder la quantité pour la prochaine fois
+    const newQuantities = { ...quantities, [selectedProduct.id]: qty };
+    setQuantities(newQuantities);
+    saveQuantities(newQuantities);
+    
     setSellModalVisible(false);
     setSellQuantity('');
     setSelectedProduct(null);
@@ -348,6 +500,22 @@ export default function StockManagement() {
       if (response.ok) {
         // Supprimer le produit de la liste locale
         setProducts(products.filter((product: Product) => product.id !== productId));
+        
+        // Supprimer la quantité sauvegardée
+        const newQuantities = { ...quantities };
+        delete newQuantities[productId];
+        setQuantities(newQuantities);
+        saveQuantities(newQuantities);
+        
+        // Supprimer les modifications de stock
+        const currentUserId = user?.id || 1;
+        const existingModifications = await AsyncStorage.getItem(`stock_modifications_${currentUserId}`);
+        if (existingModifications) {
+          const modifications = JSON.parse(existingModifications);
+          delete modifications[productId];
+          await AsyncStorage.setItem(`stock_modifications_${currentUserId}`, JSON.stringify(modifications));
+        }
+        
         Alert.alert('Succès', 'Produit supprimé avec succès !');
       } else {
         const errorData = await response.text();
@@ -406,7 +574,7 @@ export default function StockManagement() {
             onPress={() => {
               console.log('🔍 [DEBUG] Bouton vendre cliqué pour:', item.name, 'Stock:', item.stock);
               setSelectedProduct(item);
-              setSellQuantity('1');
+              setSellQuantity(quantities[item.id]?.toString() || '1');
               setSellModalVisible(true);
             }}
             disabled={(item.stock || 0) <= 0}
@@ -458,7 +626,7 @@ export default function StockManagement() {
         <Text style={styles.simpleTitle}>Gestion de Stock</Text>
         <View style={styles.headerButtons}>
           <TouchableOpacity 
-            onPress={() => setReportModalVisible(true)} 
+            onPress={() => navigation.navigate('StockReport')} 
             style={styles.reportButton}
           >
             <Ionicons name="bar-chart" size={24} color="#7c3aed" />
@@ -634,100 +802,6 @@ export default function StockManagement() {
                   <Text style={styles.saveButtonText}>Ajouter</Text>
                 </TouchableOpacity>
               </View>
-            </View>
-          </ScrollView>
-        </View>
-      )}
-
-      {/* Modal de rapport détaillé */}
-      {reportModalVisible && (
-        <View style={styles.modalOverlay}>
-          <ScrollView 
-            style={styles.modalScrollView}
-            contentContainerStyle={styles.modalScrollContent}
-            showsVerticalScrollIndicator={true}
-          >
-            <View style={styles.modalContent}>
-              <Text style={styles.modalTitle}>Rapport Détaillé</Text>
-              
-              <View style={styles.reportSection}>
-                <Text style={styles.reportSectionTitle}>Résumé Global</Text>
-                <View style={styles.reportCard}>
-                  <Text style={styles.reportLabel}>Total des ventes:</Text>
-                  <Text style={styles.reportValue}>
-                    {products.reduce((sum: number, p: Product) => sum + p.totalSold, 0)} unités
-                  </Text>
-                </View>
-                <View style={styles.reportCard}>
-                  <Text style={styles.reportLabel}>Revenus totaux:</Text>
-                  <Text style={styles.reportValue}>
-                    {products.reduce((sum: number, p: Product) => sum + p.totalRevenue, 0).toFixed(0)} FCFA
-                  </Text>
-                </View>
-                <View style={styles.reportCard}>
-                  <Text style={styles.reportLabel}>Bénéfice total:</Text>
-                  <Text style={styles.reportValue}>
-                    {products.reduce((sum: number, p: Product) => sum + (p.totalRevenue - (p.purchasePrice * p.totalSold)), 0).toFixed(0)} FCFA
-                  </Text>
-                </View>
-                <View style={styles.reportCard}>
-                  <Text style={styles.reportLabel}>Stock total:</Text>
-                  <Text style={styles.reportValue}>
-                    {products.reduce((sum: number, p: Product) => sum + p.stock, 0)} unités
-                  </Text>
-                </View>
-              </View>
-
-              <View style={styles.reportSection}>
-                <Text style={styles.reportSectionTitle}>Détail par Produit</Text>
-                {products.map((product: Product) => {
-                  const profit = product.totalRevenue - (product.purchasePrice * product.totalSold);
-                  const profitMargin = product.totalSold > 0 ? (profit / product.totalRevenue * 100) : 0;
-                   
-                  return (
-                    <View key={product.id} style={styles.productReportCard}>
-                      <Text style={styles.productReportName}>{product.name}</Text>
-                      <View style={styles.productReportDetails}>
-                        <Text style={styles.productReportText}>
-                          Vendus: {product.totalSold} | Stock: {product.stock}
-                        </Text>
-                        <Text style={styles.productReportText}>
-                          Revenus: {product.totalRevenue.toFixed(0)} FCFA
-                        </Text>
-                        <Text style={styles.productReportText}>
-                          Bénéfice: {profit.toFixed(0)} FCFA ({profitMargin.toFixed(1)}%)
-                        </Text>
-                      </View>
-                    </View>
-                  );
-                })}
-              </View>
-
-              <View style={styles.reportSection}>
-                <Text style={styles.reportSectionTitle}>Par Catégorie</Text>
-                {Array.from(new Set(products.map((p: Product) => p.category))).map((category) => {
-                  const categoryProducts = products.filter((p: Product) => p.category === category);
-                  const totalSold = categoryProducts.reduce((sum: number, p: Product) => sum + p.totalSold, 0);
-                  const totalRevenue = categoryProducts.reduce((sum: number, p: Product) => sum + p.totalRevenue, 0);
-                  const totalProfit = categoryProducts.reduce((sum: number, p: Product) => sum + (p.totalRevenue - (p.purchasePrice * p.totalSold)), 0);
-                   
-                  return (
-                    <View key={category} style={styles.categoryReportCard}>
-                      <Text style={styles.categoryReportName}>{category}</Text>
-                      <Text style={styles.categoryReportText}>
-                        Vendus: {totalSold} | Revenus: {totalRevenue.toFixed(0)} FCFA | Bénéfice: {totalProfit.toFixed(0)} FCFA
-                      </Text>
-                    </View>
-                  );
-                })}
-              </View>
-
-              <TouchableOpacity
-                style={[styles.modalButton, styles.saveButton]}
-                onPress={() => setReportModalVisible(false)}
-              >
-                <Text style={styles.saveButtonText}>Fermer</Text>
-              </TouchableOpacity>
             </View>
           </ScrollView>
         </View>

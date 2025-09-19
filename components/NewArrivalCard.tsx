@@ -1,14 +1,20 @@
-import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
+
+// @ts-ignore
+const SvgAny = Svg as any;
+// @ts-ignore
+const PathAny = Path as any;
+// @ts-ignore
+const FontAwesomeAny = FontAwesome as any;
 
 const NewArrivalCard = () => {
   return (
     <View style={styles.card}>
       <View style={styles.imageContainer}>
         <View style={styles.svgWrapper}>
-          <Svg
+          <SvgAny
             width={64}
             height={64}
             viewBox="0 0 24 24"
@@ -16,14 +22,14 @@ const NewArrivalCard = () => {
             stroke="currentColor"
             fill="none"
           >
-            <Path
+            <PathAny
               strokeLinecap="round"
               strokeLinejoin="round"
               d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2
               m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7
               m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2"
             />
-          </Svg>
+          </SvgAny>
         </View>
         <View style={styles.badge}>
           <Text style={styles.badgeText}>Nouveau</Text>
@@ -35,9 +41,9 @@ const NewArrivalCard = () => {
         <View style={styles.ratingRow}>
           <View style={styles.stars}>
             {[1, 2, 3, 4].map((i) => (
-              <FontAwesome key={i} name="star" size={12} color="#FBBF24" />
+              <FontAwesomeAny key={i} name="star" size={12} color="#FBBF24" />
             ))}
-            <FontAwesome name="star-o" size={12} color="#FBBF24" />
+            <FontAwesomeAny name="star-o" size={12} color="#FBBF24" />
           </View>
           <Text style={styles.ratingText}>4.0</Text>
         </View>
@@ -45,7 +51,7 @@ const NewArrivalCard = () => {
         <View style={styles.priceRow}>
           <Text style={styles.price}>79 FCFA</Text>
           <TouchableOpacity style={styles.addButton} onPress={() => console.log('addToCart(5)')}>
-            <FontAwesome name="plus" size={12} color="#fff" />
+            <FontAwesomeAny name="plus" size={12} color="#fff" />
           </TouchableOpacity>
         </View>
       </View>
