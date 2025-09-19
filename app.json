@@ -4,7 +4,7 @@
     "slug": "yama-stock-management",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/yama-logo.png",
+    "icon": "./assets/images/icon.png",
     "scheme": "yama",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
@@ -36,8 +36,8 @@
       "package": "com.yama.stockmanagement",
       "versionCode": 2,
       "adaptiveIcon": {
-        "foregroundImage": "./assets/images/yama-logo-adaptive.png",
-        "backgroundColor": "#7c3aed"
+        "foregroundImage": "./assets/images/adaptive-icon.png",
+        "backgroundColor": "#ffffff"
       },
       "edgeToEdgeEnabled": true,
       "permissions": [
@@ -52,17 +52,17 @@
     "web": {
       "bundler": "metro",
       "output": "static",
-      "favicon": "./assets/images/yama-favicon.png"
+      "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
       "expo-router",
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/yama-splash.png",
+          "image": "./assets/images/splash-icon.png",
           "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#7c3aed"
+          "backgroundColor": "#ffffff"
         }
       ],
       "expo-secure-store",
