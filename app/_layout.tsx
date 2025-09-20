@@ -8,6 +8,7 @@ import AdminScreen from './AdminScreen';
 import Cart from './Cart';
 import ChangePasswordScreen from './ChangePasswordScreen';
 import CheckoutForm from './CheckoutForm';
+import HelpCenterScreen from './HelpCenterScreen';
 import HomeScreen from './HomeScreen';
 import LoginScreen from './LoginScreen';
 import OrderConfirmation from './OrderConfirmation';
@@ -36,6 +37,7 @@ function SettingsStack() {
       <Stack.Screen name="SettingsMain" component={SettingsScreen} />
       <Stack.Screen name="ChangePassword" component={ChangePasswordScreen} />
       <Stack.Screen name="Admin" component={AdminScreen} />
+      <Stack.Screen name="HelpCenter" component={HelpCenterScreen} />
     </Stack.Navigator>
   );
 }

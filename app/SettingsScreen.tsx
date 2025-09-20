@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
+import * as Linking from 'expo-linking';
 import React, { useState } from 'react';
 import { Alert, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
@@ -23,29 +24,9 @@ interface SettingsSectionProps {
 
 export default function SettingsScreen() {
   const navigation = useNavigation<any>();
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const [darkMode, setDarkMode] = useState(false);
 
-  const handleLogout = async () => {
-    Alert.alert(
-      'Déconnexion',
-      'Êtes-vous sûr de vouloir vous déconnecter ?',
-      [
-        { text: 'Annuler', style: 'cancel' },
-        { 
-          text: 'Déconnexion', 
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              await logout();
-            } catch (error) {
-              console.error('Erreur lors de la déconnexion:', error);
-            }
-          }
-        }
-      ]
-    );
-  };
 
   const showUserInfo = () => {
     if (user) {
@@ -55,6 +36,62 @@ export default function SettingsScreen() {
         [{ text: 'OK' }]
       );
     }
+  };
+
+  const showHelpCenter = () => {
+    navigation.navigate('HelpCenter' as never);
+  };
+
+  const showContact = () => {
+    const phoneNumber = '777064363';
+    const email = 'support@yama-sn.com';
+    
+    Alert.alert(
+      'Contactez-nous',
+      '📞 Téléphone : 777064363\n' +
+      '📧 Email : support@yama-sn.com\n\n' +
+      '🕒 Heures d\'ouverture :\n' +
+      'Lundi - Vendredi : 8h00 - 18h00\n' +
+      'Samedi : 8h00 - 14h00\n\n' +
+      'Nous sommes là pour vous aider !',
+      [
+        { 
+          text: 'Appeler', 
+          onPress: () => {
+            Linking.openURL(`tel:${phoneNumber}`).catch((err: any) => 
+              Alert.alert('Erreur', 'Impossible d\'ouvrir l\'application téléphone')
+            );
+          }
+        },
+        { 
+          text: 'Envoyer un email', 
+          onPress: () => {
+            Linking.openURL(`mailto:${email}?subject=Support Yama&body=Bonjour,`).catch((err: any) => 
+              Alert.alert('Erreur', 'Impossible d\'ouvrir l\'application email')
+            );
+          }
+        },
+        { text: 'Fermer', style: 'cancel' }
+      ]
+    );
+  };
+
+  const showAbout = () => {
+    Alert.alert(
+      'À propos de Yama',
+      '🏪 Yama - Gestion de Stock\n' +
+      'Version 1.0.0\n\n' +
+      'Yama est une application de gestion de stock conçue spécialement pour les commerçants sénégalais. ' +
+      'Gérez facilement vos produits, suivez vos ventes et optimisez votre inventaire.\n\n' +
+      '✨ Fonctionnalités :\n' +
+      '• Gestion complète du stock\n' +
+      '• Suivi des commandes\n' +
+      '• Rapports détaillés\n' +
+      '• Interface intuitive\n\n' +
+      '🌍 Développé au Sénégal\n' +
+      '© 2024 Yama. Tous droits réservés.',
+      [{ text: 'OK' }]
+    );
   };
 
   const handleChangePassword = () => {
@@ -185,24 +222,21 @@ export default function SettingsScreen() {
         <SettingsSection title="Aide">
           <SettingItem
             title="Centre d'aide"
-            onPress={() => Alert.alert('Info', 'Centre d\'aide')}
+            subtitle="Guide d'utilisation et FAQ"
+            onPress={showHelpCenter}
           />
           <SettingItem
             title="Contactez-nous"
-            onPress={() => Alert.alert('Info', 'Contactez-nous')}
+            subtitle="777064363 • support@yama-sn.com"
+            onPress={showContact}
           />
           <SettingItem
             title="À propos"
-            subtitle="Version 1.0.0"
-            onPress={() => Alert.alert('Info', 'À propos')}
+            subtitle="Version 1.0.0 • Yama Gestion de Stock"
+            onPress={showAbout}
           />
         </SettingsSection>
 
-        {/* Logout Section */}
-        <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
-          <Ionicons name="log-out-outline" size={20} color="#ef4444" />
-          <Text style={styles.logoutText}>Déconnexion</Text>
-        </TouchableOpacity>
       </ScrollView>
     </View>
   );
@@ -309,26 +343,6 @@ const styles = StyleSheet.create({
   settingSubtitle: {
     fontSize: 14,
     color: '#6b7280',
-  },
-  logoutButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#fff',
-    padding: 16,
-    borderRadius: 16,
-    marginTop: 16,
-    marginBottom: 32,
-    shadowColor: '#000',
-    shadowOpacity: 0.06,
-    shadowRadius: 8,
-    elevation: 2,
-  },
-  logoutText: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#ef4444',
-    marginLeft: 8,
   },
   toggleButton: {
     width: 50,
