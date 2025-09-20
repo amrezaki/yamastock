@@ -132,32 +132,59 @@ export default function StockReport() {
     });
   };
 
-  const filterProductsByDate = () => {
+  const filterProductsByDate = async () => {
     if (dateFilterMode === 'all') {
       setFilteredProducts(products);
       return;
     }
 
-    // Pour le filtrage par date, on simule des ventes basées sur les modifications locales
-    // car nous n'avons pas d'historique de ventes par date dans les modifications
-    const selectedDateStr = selectedDate.toISOString().split('T')[0];
-    const today = new Date().toISOString().split('T')[0];
-    
-    const filtered = products.map((product: Product) => {
-      // Si c'est la date d'aujourd'hui, on utilise les données actuelles
-      if (selectedDateStr === today) {
-        return product;
-      }
+    try {
+      const selectedDateStr = selectedDate.toISOString().split('T')[0];
+      console.log('📅 [REPORT] Filtrage par date:', selectedDateStr);
       
-      // Pour les autres dates, on simule des données (pas de ventes)
-      return {
-        ...product,
-        totalSold: 0,
-        totalRevenue: 0,
-      };
-    });
+      // Récupérer les ventes pour la date sélectionnée
+      const salesForDate = await stockService.getSalesForDate(selectedDateStr);
+      console.log('📊 [REPORT] Ventes trouvées pour cette date:', salesForDate);
+      
+      // Créer un map des ventes par produit pour cette date
+      const salesByProduct = salesForDate.reduce((acc: any, sale: any) => {
+        if (!acc[sale.productId]) {
+          acc[sale.productId] = {
+            totalSold: 0,
+            totalRevenue: 0
+          };
+        }
+        acc[sale.productId].totalSold += sale.quantity;
+        acc[sale.productId].totalRevenue += sale.revenue;
+        return acc;
+      }, {});
+      
+      // Appliquer les ventes de la date sélectionnée aux produits
+      const filtered = products.map((product: Product) => {
+        const salesData = salesByProduct[product.id];
+        if (salesData) {
+          return {
+            ...product,
+            totalSold: salesData.totalSold,
+            totalRevenue: salesData.totalRevenue,
+          };
+        } else {
+          // Si pas de ventes pour cette date, mettre à zéro
+          return {
+            ...product,
+            totalSold: 0,
+            totalRevenue: 0,
+          };
+        }
+      });
 
-    setFilteredProducts(filtered);
+      setFilteredProducts(filtered);
+      console.log('✅ [REPORT] Produits filtrés par date:', filtered.length);
+    } catch (error) {
+      console.error('❌ [REPORT] Erreur filtrage par date:', error);
+      // En cas d'erreur, afficher les produits sans filtrage
+      setFilteredProducts(products);
+    }
   };
 
   // Calculer les statistiques globales basées sur les produits filtrés

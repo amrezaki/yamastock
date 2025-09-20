@@ -205,6 +205,9 @@ class StockService {
         totalRevenue: (product.totalRevenue || 0) + (quantity * product.sellingPrice)
       };
       
+      // Enregistrer la vente avec la date actuelle
+      await this.recordSale(id, quantity, product.sellingPrice);
+      
       console.log('✅ [STOCK] Vente simulée localement:', {
         nom: updatedProduct.name,
         stockAvant: product.stockQuantity,
@@ -281,6 +284,68 @@ class StockService {
       }
     } catch (error: any) {
       throw new Error(getErrorMessage(error));
+    }
+  }
+
+  // Enregistrer une vente avec date
+  private async recordSale(productId: number, quantity: number, price: number): Promise<void> {
+    try {
+      const token = await authService.getToken();
+      if (!token) return;
+
+      // Récupérer l'ID utilisateur depuis le token ou utiliser une valeur par défaut
+      const userId = 1; // Valeur par défaut pour l'instant
+
+      const saleRecord = {
+        productId,
+        quantity,
+        price,
+        revenue: quantity * price,
+        date: new Date().toISOString().split('T')[0], // Format YYYY-MM-DD
+        timestamp: new Date().toISOString()
+      };
+
+      // Récupérer les ventes existantes
+      const existingSales = await this.getSalesHistory(userId);
+      const updatedSales = [...existingSales, saleRecord];
+
+      // Sauvegarder dans AsyncStorage
+      const AsyncStorage = (await import('@react-native-async-storage/async-storage')).default;
+      await AsyncStorage.setItem(`sales_history_${userId}`, JSON.stringify(updatedSales));
+
+      console.log('📅 [STOCK] Vente enregistrée avec date:', saleRecord);
+    } catch (error) {
+      console.error('❌ [STOCK] Erreur enregistrement vente:', error);
+    }
+  }
+
+  // Récupérer l'historique des ventes
+  async getSalesHistory(userId?: number): Promise<any[]> {
+    try {
+      const currentUserId = userId || 1; // Valeur par défaut pour l'instant
+
+      const AsyncStorage = (await import('@react-native-async-storage/async-storage')).default;
+      const salesData = await AsyncStorage.getItem(`sales_history_${currentUserId}`);
+      
+      if (salesData) {
+        return JSON.parse(salesData);
+      }
+      
+      return [];
+    } catch (error) {
+      console.error('❌ [STOCK] Erreur récupération historique:', error);
+      return [];
+    }
+  }
+
+  // Récupérer les ventes pour une date spécifique
+  async getSalesForDate(date: string, userId?: number): Promise<any[]> {
+    try {
+      const allSales = await this.getSalesHistory(userId);
+      return allSales.filter(sale => sale.date === date);
+    } catch (error) {
+      console.error('❌ [STOCK] Erreur récupération ventes par date:', error);
+      return [];
     }
   }
 }
