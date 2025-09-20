@@ -25,7 +25,7 @@ interface SettingsSectionProps {
 export default function SettingsScreen() {
   const navigation = useNavigation<any>();
   const { user } = useAuth();
-  const [darkMode, setDarkMode] = useState(false);
+  // Mode sombre supprimé
 
 
   const showUserInfo = () => {
@@ -209,13 +209,7 @@ export default function SettingsScreen() {
             subtitle="Français"
             onPress={() => Alert.alert('Info', 'Langue')}
           />
-          <SettingItem
-            title="Mode sombre"
-            showToggle={true}
-            toggleValue={darkMode}
-            onToggleChange={setDarkMode}
-            showArrow={false}
-          />
+          {/* Mode sombre supprimé */}
         </SettingsSection>
 
         {/* Help Section */}
@@ -344,22 +338,5 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#6b7280',
   },
-  toggleButton: {
-    width: 50,
-    height: 30,
-    borderRadius: 15,
-    padding: 2,
-    justifyContent: 'center',
-  },
-  toggleThumb: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
-    backgroundColor: '#fff',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 2,
-    elevation: 2,
-  },
+  // Styles du toggle supprimés (mode sombre retiré)
 });
