@@ -331,55 +331,8 @@ class StockService {
         return JSON.parse(salesData);
       }
       
-      // Si pas de données, créer des données de test pour la démonstration
-      const testSales = [
-        {
-          productId: 1,
-          quantity: 5,
-          price: 1000,
-          revenue: 5000,
-          date: '2025-09-19',
-          timestamp: '2025-09-19T10:30:00.000Z'
-        },
-        {
-          productId: 1,
-          quantity: 3,
-          price: 1000,
-          revenue: 3000,
-          date: '2025-09-19',
-          timestamp: '2025-09-19T14:15:00.000Z'
-        },
-        {
-          productId: 2,
-          quantity: 2,
-          price: 2000,
-          revenue: 4000,
-          date: '2025-09-19',
-          timestamp: '2025-09-19T16:45:00.000Z'
-        },
-        {
-          productId: 1,
-          quantity: 4,
-          price: 1000,
-          revenue: 4000,
-          date: '2025-09-20',
-          timestamp: '2025-09-20T09:00:00.000Z'
-        },
-        {
-          productId: 3,
-          quantity: 1,
-          price: 5000,
-          revenue: 5000,
-          date: '2025-09-20',
-          timestamp: '2025-09-20T11:30:00.000Z'
-        }
-      ];
-      
-      // Sauvegarder les données de test
-      await AsyncStorage.setItem(`sales_history_${currentUserId}`, JSON.stringify(testSales));
-      console.log('🧪 [STOCK] Données de test créées pour la démonstration');
-      
-      return testSales;
+      // Pas de données de test - retourner un tableau vide
+      return [];
     } catch (error) {
       console.error('❌ [STOCK] Erreur récupération historique:', error);
       return [];

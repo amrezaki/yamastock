@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import DateTimePicker from '@react-native-community/datetimepicker';
+// DateTimePicker supprimé - filtrage par date retiré
 import { useNavigation } from '@react-navigation/native';
 import { useEffect, useState } from 'react';
 import {
@@ -43,9 +43,7 @@ export default function StockReport() {
   const [filteredProducts, setFilteredProducts] = useState([] as Product[]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [selectedDate, setSelectedDate] = useState(new Date());
-  const [showDatePicker, setShowDatePicker] = useState(false);
-  const [dateFilterMode, setDateFilterMode] = useState('all' as 'all' | 'specific');
+  // Filtrage par date supprimé - affichage des données totales uniquement
 
   const fetchProducts = async () => {
     try {
@@ -99,8 +97,9 @@ export default function StockReport() {
   }, []);
 
   useEffect(() => {
-    filterProductsByDate();
-  }, [products, selectedDate, dateFilterMode]);
+    // Afficher toutes les données sans filtrage par date
+    setFilteredProducts(products);
+  }, [products]);
 
   const onRefresh = async () => {
     setRefreshing(true);
@@ -112,80 +111,11 @@ export default function StockReport() {
     navigation.navigate('StockManagement');
   };
 
-  const handleDateChange = (event: any, selectedDate?: Date) => {
-    setShowDatePicker(false);
-    if (selectedDate) {
-      setSelectedDate(selectedDate);
-    }
-  };
+  // Fonction de sélection de date supprimée
 
-  const toggleDateFilter = () => {
-    setDateFilterMode((prev: 'all' | 'specific') => prev === 'all' ? 'specific' : 'all');
-  };
+  // Fonction de filtrage par date supprimée
 
-  const formatDate = (date: Date) => {
-    return date.toLocaleDateString('fr-FR', {
-      weekday: 'long',
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric'
-    });
-  };
-
-  const filterProductsByDate = async () => {
-    if (dateFilterMode === 'all') {
-      setFilteredProducts(products);
-      return;
-    }
-
-    try {
-      const selectedDateStr = selectedDate.toISOString().split('T')[0];
-      console.log('📅 [REPORT] Filtrage par date:', selectedDateStr);
-      
-      // Récupérer les ventes pour la date sélectionnée
-      const salesForDate = await stockService.getSalesForDate(selectedDateStr);
-      console.log('📊 [REPORT] Ventes trouvées pour cette date:', salesForDate);
-      
-      // Créer un map des ventes par produit pour cette date
-      const salesByProduct = salesForDate.reduce((acc: any, sale: any) => {
-        if (!acc[sale.productId]) {
-          acc[sale.productId] = {
-            totalSold: 0,
-            totalRevenue: 0
-          };
-        }
-        acc[sale.productId].totalSold += sale.quantity;
-        acc[sale.productId].totalRevenue += sale.revenue;
-        return acc;
-      }, {});
-      
-      // Appliquer les ventes de la date sélectionnée aux produits
-      const filtered = products.map((product: Product) => {
-        const salesData = salesByProduct[product.id];
-        if (salesData) {
-          return {
-            ...product,
-            totalSold: salesData.totalSold,
-            totalRevenue: salesData.totalRevenue,
-          };
-        } else {
-          // Si pas de ventes pour cette date, mettre à zéro
-          return {
-            ...product,
-            totalSold: 0,
-            totalRevenue: 0,
-          };
-        }
-      });
-
-      setFilteredProducts(filtered);
-      console.log('✅ [REPORT] Produits filtrés par date:', filtered.length);
-    } catch (error) {
-      console.error('❌ [REPORT] Erreur filtrage par date:', error);
-      // En cas d'erreur, afficher les produits sans filtrage
-      setFilteredProducts(products);
-    }
-  };
+  // Fonctions de filtrage par date supprimées - affichage des données totales uniquement
 
   // Calculer les statistiques globales basées sur les produits filtrés
   const totalSales = filteredProducts.reduce((sum: number, p: Product) => sum + p.totalSold, 0);
@@ -348,80 +278,7 @@ export default function StockReport() {
         </TouchableOpacity>
       </View>
 
-      {/* Contrôles de filtrage par date */}
-      <View style={styles.dateFilterContainer}>
-        <View style={styles.dateFilterHeader}>
-          <Ionicons name="calendar" size={20} color="#7c3aed" />
-          <Text style={styles.dateFilterTitle}>Filtrage par date</Text>
-        </View>
-        
-        <View style={styles.dateFilterOptions}>
-          <TouchableOpacity
-            style={[
-              styles.dateFilterOption,
-              dateFilterMode === 'all' && styles.dateFilterOptionActive
-            ]}
-            onPress={() => setDateFilterMode('all')}
-          >
-            <Ionicons 
-              name="list" 
-              size={16} 
-              color={dateFilterMode === 'all' ? '#fff' : '#7c3aed'} 
-            />
-            <Text style={[
-              styles.dateFilterOptionText,
-              dateFilterMode === 'all' && styles.dateFilterOptionTextActive
-            ]}>
-              Toutes les dates
-            </Text>
-          </TouchableOpacity>
-          
-          <TouchableOpacity
-            style={[
-              styles.dateFilterOption,
-              dateFilterMode === 'specific' && styles.dateFilterOptionActive
-            ]}
-            onPress={toggleDateFilter}
-          >
-            <Ionicons 
-              name="calendar-outline" 
-              size={16} 
-              color={dateFilterMode === 'specific' ? '#fff' : '#7c3aed'} 
-            />
-            <Text style={[
-              styles.dateFilterOptionText,
-              dateFilterMode === 'specific' && styles.dateFilterOptionTextActive
-            ]}>
-              Date spécifique
-            </Text>
-          </TouchableOpacity>
-        </View>
-        
-        {dateFilterMode === 'specific' && (
-          <View style={styles.datePickerContainer}>
-            <TouchableOpacity
-              style={styles.datePickerButton}
-              onPress={() => setShowDatePicker(true)}
-            >
-              <Ionicons name="calendar" size={20} color="#7c3aed" />
-              <Text style={styles.datePickerText}>
-                {formatDate(selectedDate)}
-              </Text>
-              <Ionicons name="chevron-down" size={16} color="#7c3aed" />
-            </TouchableOpacity>
-            
-            {showDatePicker && (
-              <DateTimePicker
-                value={selectedDate}
-                mode="date"
-                display="default"
-                onChange={handleDateChange}
-                maximumDate={new Date()}
-              />
-            )}
-          </View>
-        )}
-      </View>
+      {/* Section de filtrage par date supprimée - affichage des données totales uniquement */}
 
       <FlatList
         data={[
@@ -709,82 +566,5 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     flex: 1,
   },
-  // Styles pour le filtrage par date
-  dateFilterContainer: {
-    backgroundColor: '#fff',
-    marginHorizontal: 20,
-    marginVertical: 10,
-    borderRadius: 12,
-    padding: 16,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-    borderWidth: 1,
-    borderColor: '#f1f5f9',
-  },
-  dateFilterHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 12,
-    gap: 8,
-  },
-  dateFilterTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#1e293b',
-  },
-  dateFilterOptions: {
-    flexDirection: 'row',
-    gap: 8,
-    marginBottom: 12,
-  },
-  dateFilterOption: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 10,
-    paddingHorizontal: 12,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#e2e8f0',
-    backgroundColor: '#fff',
-    gap: 6,
-  },
-  dateFilterOptionActive: {
-    backgroundColor: '#7c3aed',
-    borderColor: '#6d28d9',
-  },
-  dateFilterOptionText: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: '#7c3aed',
-  },
-  dateFilterOptionTextActive: {
-    color: '#fff',
-  },
-  datePickerContainer: {
-    marginTop: 8,
-  },
-  datePickerButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    backgroundColor: '#f8fafc',
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#e2e8f0',
-    gap: 8,
-  },
-  datePickerText: {
-    flex: 1,
-    fontSize: 14,
-    fontWeight: '500',
-    color: '#1e293b',
-    textAlign: 'center',
-  },
+  // Styles pour le filtrage par date supprimés
 });
