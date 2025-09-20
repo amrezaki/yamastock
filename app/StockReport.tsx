@@ -4,13 +4,13 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import { useNavigation } from '@react-navigation/native';
 import { useEffect, useState } from 'react';
 import {
-  Alert,
-  FlatList,
-  RefreshControl,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View
+    Alert,
+    FlatList,
+    RefreshControl,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../context/AuthContext';
@@ -609,6 +609,7 @@ const styles = StyleSheet.create({
     elevation: 3,
     borderWidth: 1,
     borderColor: '#f1f5f9',
+    minHeight: 60,
   },
   reportCardLeft: {
     flexDirection: 'row',
@@ -617,15 +618,19 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   reportLabel: {
-    fontSize: 16,
+    fontSize: 14,
     color: '#64748b',
     fontWeight: '500',
+    flex: 1,
+    marginRight: 8,
   },
   reportValue: {
-    fontSize: 18,
+    fontSize: 16,
     fontWeight: '700',
     color: '#1e293b',
     letterSpacing: 0.3,
+    flexShrink: 1,
+    textAlign: 'right',
   },
   productReportCard: {
     backgroundColor: '#fff',
