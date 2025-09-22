@@ -36,7 +36,7 @@ async function generateLogos() {
   // Différentes tailles nécessaires
   const sizes = [
     { size: 1024, name: 'icon.png' },
-    { size: 1024, name: 'adaptive-icon.png' },
+    { size: 1024, name: 'adaptive-09icon.png' },
     { size: 200, name: 'splash-icon.png' },
     { size: 32, name: 'favicon.png' }
   ];

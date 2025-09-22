@@ -3,14 +3,14 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
 import { useEffect, useState } from 'react';
 import {
-  Alert,
-  FlatList,
-  RefreshControl,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
+    Alert,
+    FlatList,
+    RefreshControl,
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View,
 } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -658,6 +658,17 @@ export default function StockManagement() {
           onChangeText={setSearchQuery}
         />
       </View>
+
+      {/* Message si aucun stock */}
+      {products.length === 0 && (
+        <View style={styles.emptyStockContainer}>
+          <Text style={styles.emptyStockIcon}>📦</Text>
+          <Text style={styles.emptyStockTitle}>Aucun article enregistré</Text>
+          <Text style={styles.emptyStockMessage}>
+            Vous n'avez pas encore d'articles enregistrés. Commencez à gérer votre stock en appuyant sur le bouton + en haut à droite.
+          </Text>
+        </View>
+      )}
 
       <FlatList
         data={products.filter((product: Product) =>
@@ -1383,5 +1394,41 @@ const styles = StyleSheet.create({
   },
   sellButtonIcon: {
     marginRight: 8,
+  },
+  emptyStockContainer: {
+    marginHorizontal: 16,
+    marginVertical: 20,
+    padding: 24,
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    borderWidth: 2,
+    borderColor: '#e5e7eb',
+    borderStyle: 'dashed',
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  emptyStockIcon: {
+    fontSize: 48,
+    marginBottom: 12,
+  },
+  emptyStockTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#374151',
+    marginBottom: 8,
+    textAlign: 'center',
+  },
+  emptyStockMessage: {
+    fontSize: 14,
+    color: '#6b7280',
+    textAlign: 'center',
+    lineHeight: 20,
   },
 });
