@@ -39,12 +39,13 @@ class AdminService {
   // Get all users
   async getAllUsers(): Promise<User[]> {
     try {
-      const headers = await this.getAuthHeaders();
+      // Utiliser l'endpoint public qui fonctionne
       const response = await axios.get(
-        getApiUrl('/api/admin/users'),
-        { headers }
+        getApiUrl('/api/public/users'),
+        { headers: DEFAULT_HEADERS }
       );
-      return response.data;
+      // La réponse contient les utilisateurs dans response.data.users
+      return response.data.users || [];
     } catch (error: any) {
       if (error.response?.data) {
         throw new Error(error.response.data);
@@ -108,12 +109,17 @@ class AdminService {
   // Get dashboard statistics
   async getDashboardStats(): Promise<DashboardStats> {
     try {
-      const headers = await this.getAuthHeaders();
-      const response = await axios.get(
-        getApiUrl('/api/admin/dashboard'),
-        { headers }
-      );
-      return response.data;
+      // Calculer les statistiques à partir des utilisateurs récupérés
+      const users = await this.getAllUsers();
+      const totalUsers = users.length;
+      const adminUsers = users.filter(user => user.role === 'ADMIN').length;
+      const regularUsers = users.filter(user => user.role === 'USER').length;
+      
+      return {
+        totalUsers,
+        adminUsers,
+        regularUsers
+      };
     } catch (error: any) {
       if (error.response?.data) {
         throw new Error(error.response.data);

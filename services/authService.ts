@@ -63,7 +63,13 @@ class AuthService {
       console.log('✅ [AUTH] Réponse du serveur:', response.status);
       const authData = response.data;
       
+      // Debug: Afficher la structure complète de la réponse
+      console.log('🔍 [AUTH] Structure de la réponse:', JSON.stringify(authData, null, 2));
+      console.log('🔍 [AUTH] Token présent:', !!authData.token);
+      console.log('🔍 [AUTH] Clés disponibles:', Object.keys(authData));
+      
       if (!authData.token) {
+        console.error('❌ [AUTH] Token manquant. Réponse complète:', authData);
         throw new Error('Token manquant dans la réponse du serveur');
       }
       

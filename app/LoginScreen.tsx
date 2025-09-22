@@ -29,7 +29,8 @@ export default function LoginScreen() {
 
     try {
       setIsLoading(true);
-      await login({ email, password });
+      // Passer l'email comme username pour la connexion
+      await login({ username: email, password });
     } catch (error: any) {
       Alert.alert('Erreur de connexion', error.message || 'Impossible de se connecter');
     } finally {
