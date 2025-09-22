@@ -2,12 +2,12 @@ import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { useEffect, useState } from 'react';
 import {
-  Alert,
-  RefreshControl,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
+    Alert,
+    RefreshControl,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
 } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 import { useAuth } from '../context/AuthContext';
@@ -37,6 +37,7 @@ export default function AdminScreen() {
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [lastUpdate, setLastUpdate] = useState(null);
 
   useEffect(() => {
     if (user?.role !== 'ADMIN') {
@@ -47,6 +48,17 @@ export default function AdminScreen() {
     loadData();
   }, []);
 
+  // Rafraîchir automatiquement toutes les 30 secondes
+  useEffect(() => {
+    const interval = setInterval(() => {
+      if (!loading && !refreshing) {
+        loadData();
+      }
+    }, 30000); // 30 secondes
+
+    return () => clearInterval(interval);
+  }, [loading, refreshing]);
+
   const loadData = async () => {
     try {
       setLoading(true);
@@ -56,7 +68,10 @@ export default function AdminScreen() {
       ]);
       setUsers(usersData);
       setStats(statsData);
+      setLastUpdate(new Date());
+      console.log('✅ Données chargées:', usersData.length, 'utilisateurs');
     } catch (error: any) {
+      console.error('❌ Erreur lors du chargement:', error.message);
       Alert.alert('Erreur', error.message || 'Impossible de charger les données');
     } finally {
       setLoading(false);
@@ -176,7 +191,25 @@ export default function AdminScreen() {
 
         {/* Users List */}
         <View style={styles.usersContainer}>
-          <Text style={styles.sectionTitle}>Gestion des Utilisateurs</Text>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>Gestion des Utilisateurs ({users.length})</Text>
+            <TouchableOpacity 
+              style={styles.refreshButton} 
+              onPress={onRefresh}
+              disabled={refreshing}
+            >
+              <Ionicons 
+                name={refreshing ? "refresh" : "refresh-outline"} 
+                size={20} 
+                color="#7c3aed" 
+              />
+            </TouchableOpacity>
+          </View>
+          {lastUpdate && (
+            <Text style={styles.lastUpdateText}>
+              Dernière mise à jour: {lastUpdate.toLocaleTimeString()}
+            </Text>
+          )}
           {users.map((user: any) => (
             <View key={user.id} style={styles.userCard}>
               <View style={styles.userInfo}>
@@ -268,11 +301,27 @@ const styles = StyleSheet.create({
   statsContainer: {
     marginBottom: 24,
   },
+  sectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
   sectionTitle: {
     fontSize: 20,
     fontWeight: 'bold',
     color: '#333',
-    marginBottom: 16,
+  },
+  lastUpdateText: {
+    fontSize: 12,
+    color: '#666',
+    fontStyle: 'italic',
+    marginBottom: 8,
+  },
+  refreshButton: {
+    padding: 8,
+    borderRadius: 8,
+    backgroundColor: '#f3f4f6',
   },
   statsGrid: {
     flexDirection: 'row',
